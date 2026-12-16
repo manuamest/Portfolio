@@ -280,7 +280,7 @@ main > .contact { background: var(--navy); color: var(--on-navy); padding-bottom
 /* Hero: who I am, before anything I worked on */
 main > .hero { position: relative; padding: 0; overflow: hidden; background: var(--ink); }
 .cosmos { position: absolute; inset: 0; width: 100%; height: 100%; }
-.hero-grid { position: relative; display: grid; grid-template-columns: minmax(0, 1.34fr) minmax(0, .86fr); gap: 0 clamp(10px, 2vw, 40px); min-height: max(100svh, 620px); padding: 88px var(--pad) 0; }
+.hero-grid { position: relative; display: grid; grid-template-columns: minmax(0, 1.34fr) minmax(0, .86fr); gap: 0 clamp(10px, 2vw, 40px); min-height: max(calc(100svh - 32px - clamp(30px, 4.4vw, 54px)), 600px); padding: 88px var(--pad) 0; }
 .hero-copy { align-self: center; display: grid; gap: clamp(12px, 2.2vh, 24px); justify-items: start; padding-bottom: clamp(24px, 5vh, 60px); }
 .kicker { display: inline-flex; align-items: center; gap: 10px; font: 500 14px var(--mono); color: var(--acc); }
 .kicker svg { font-size: 20px; color: var(--acc); animation: turn 14s linear infinite; }
@@ -295,7 +295,7 @@ main > .hero { position: relative; padding: 0; overflow: hidden; background: var
 .facts li { padding: 7px 13px; border-radius: 999px; border: 1px solid rgb(var(--paper-rgb) / .26); background: rgb(var(--ink-rgb) / .6); font: 500 13px var(--mono); white-space: nowrap; }
 .facts b { color: var(--acc); font-weight: 500; margin-right: 4px; }
 .hero-cta { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-.hero-me { align-self: end; justify-self: center; width: min(100%, 62svh, 540px); filter: drop-shadow(0 -6px 22px rgb(var(--glow-rgb) / .24)); }
+.hero-me { align-self: center; justify-self: center; width: min(100%, 58svh, 520px); margin-bottom: clamp(8px, 4svh, 48px); filter: drop-shadow(0 -6px 22px rgb(var(--glow-rgb) / .24)); }
 .hero-me img { width: 100%; -webkit-mask-image: radial-gradient(115% 100% at 50% 22%, #000 60%, transparent 78%); mask-image: radial-gradient(115% 100% at 50% 22%, #000 60%, transparent 78%); }
 .js .hero-me img { animation: rise 1.3s var(--ease) both; }
 @keyframes rise { from { opacity: 0; transform: translateY(46px) scale(.96); } }
@@ -324,8 +324,14 @@ main > .hero { position: relative; padding: 0; overflow: hidden; background: var
     background-size: 340px 340px, 420px 420px, 290px 290px, 510px 510px;
 }
 .job { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(22px, 3.4vw, 56px); align-items: center; max-width: 1400px; margin: 0 auto 22px; padding: clamp(20px, 3.2vw, 48px); border-radius: 28px; }
-.job-deus { background: var(--ink2); border: 1px solid rgb(var(--paper-rgb) / .14); }
-.job-cinfo { background: var(--paper); color: var(--ink); --fg: var(--ink); --acc: var(--acc-paper); --mut: rgb(var(--ink-rgb) / .7); --line: rgb(var(--ink-rgb) / .16); }
+.job-deus { background: #050709; color: #fff; --fg: #fff; --mut: rgb(255 255 255 / .66); --line: rgb(255 255 255 / .2); --acc: #fff; --acc-ink: #fff; --ink: #050709; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1); }
+.job-deus .now { background: #fff; color: #050709; }
+.job-deus .now i { background: #050709; }
+.job-cinfo { background: #fff; color: #111316; --fg: #111316; --mut: rgb(17 19 22 / .68); --line: rgb(17 19 22 / .14); --acc: #e30613; --acc-ink: #fff; --ink: #e30613; }
+.job-cinfo .kpis { border-top-color: #111316; }
+/* the game covers take the colour of their company's logo */
+.job-deus .poster { --acc: #fff; --navy: #fff; --on-navy: #050709; --glow-rgb: 255 255 255; }
+.job-cinfo .poster { --acc: #ff4a55; --navy: #e30613; --on-navy: #fff; --glow-rgb: 227 6 19; }
 .job-copy { display: grid; gap: 14px; justify-items: start; }
 .job-copy > p { color: var(--mut); font-size: 18px; max-width: 46ch; }
 .job-copy > .job-when { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font: 500 13.5px var(--mono); color: inherit; }
