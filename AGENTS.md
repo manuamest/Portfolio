@@ -26,15 +26,16 @@ npx --yes lighthouse http://127.0.0.1:4173/ --quiet \
 
 ## Non-Obvious Constraints
 
-- Dark mode is the fixed default: `body.dark-theme`, the initial theme button `aria-pressed` values, and the JS fallback `getSavedTheme() || 'dark'` must stay aligned. User choice persists under `localStorage['portfolio-theme']`.
-- `styles.css` contains a deliberately minimal Font Awesome mapping backed by `assets/webfonts/`. Adding an `fa-*` class without adding its codepoint mapping there produces a blank icon; keep `bars` and `times` because the mobile menu creates them dynamically.
+- The site is dark-only by design (no theme switcher). Fonts (Space Grotesk, Inter, JetBrains Mono) are self-hosted latin subsets in `assets/fonts/`; icons are an inline SVG sprite at the top of `index.html` (`<use href="#i-...">`), so there is no icon font.
+- `index.html` adds `js` to `<html>` and, once per session, `booting` for the short boot overlay (skipped under reduced motion). Reveal, counters, title decoding and bar growth only hide content behind `.js`, so the page stays readable without JavaScript.
+- The cursor tracker (`#fx` canvas plus `#reticle`) runs only on fine pointers without reduced motion and stops its rAF loop when idle. Keep it that way: it is the only per-frame work on the page.
 - Do not replace `assets/img/echolook-demo.mp4` with an animated GIF/WebP or autoplay it. The poster plus click-to-play MP4 and `preload="none"` avoid severe main-thread blocking measured in Lighthouse.
-- Do not reintroduce particles.js. The visual particle/grid background is intentionally CSS-only after the library caused repeated long tasks under CPU throttling.
-- The experience counter start date is hard-coded as July 1, 2024 in `calculateExperience()`; keep the visible HTML fallback valid because crawlers may not run JavaScript.
+- Do not reintroduce particles.js or other per-frame background libraries. The grid background is CSS-only after the library caused repeated long tasks under CPU throttling.
+- The experience counter (`#xp`) start date is hard-coded as July 1, 2024 in `main.js`; keep the visible HTML fallback valid because crawlers may not run JavaScript.
 - Professional-impact cases are intentionally anonymized. Keep the validation improvement approximate (`~8h`, `~1h`, `~87%`) and do not add proprietary architecture details without explicit approval.
 - There is no CV file in the repository. Do not add a Download CV link until a real asset or verified external URL is available.
 
 ## Visual Verification
 
-- Check at least 1440px desktop and 390px mobile, in both themes. The mobile breakpoint is 960px.
-- Verify keyboard focus, Escape-to-close for the mobile menu, theme `aria-pressed` state, reduced-motion behavior, the EchoLook poster/video, and all external project links.
+- Check at least 1440px desktop and 390px mobile. The mobile breakpoint is 960px.
+- Verify keyboard focus, Escape-to-close for the mobile menu, project accordions, reduced-motion behavior, the EchoLook poster/video, and all external project links.
