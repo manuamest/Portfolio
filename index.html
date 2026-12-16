@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>José Manuel Amestoy | Computer Vision &amp; GenAI Engineer</title>
-    <meta name="claude:search" content="Personal portfolio of an AI engineer, styled like a computer-vision tracking interface. A cursor reticle locks onto links, the profile photo sits inside detection boxes, and sections show hackathon wins, production impact figures, a career level-up chart, expandable projects and a contact panel. Dark cobalt and signal-pink design with kinetic type and marquees.">
+    <meta name="claude:search" content="Personal portfolio of an AI engineer built from live, playable systems. The first screen is a football match filmed by an automatic camera that follows the ball; click the pitch to play it. Further down a robotic arm stacks a pallet by centre of gravity and a queue of agents recovers from crashes. Cobalt blue, volt yellow and off-white scenes with very large type cover hackathon wins, production figures, career stages, projects and contact.">
     <meta name="description" content="José Manuel Amestoy is a GenAI Developer at DEUS and a three-time hackathon winner building production computer vision and GenAI systems.">
-    <meta name="theme-color" content="#05070f">
+    <meta name="theme-color" content="#05070d">
     <meta property="og:type" content="website">
     <meta property="og:title" content="José Manuel Amestoy | Computer Vision &amp; GenAI Engineer">
     <meta property="og:description" content="GenAI Developer at DEUS. 3× hackathon winner. Production computer vision and GenAI systems.">
@@ -14,8 +14,7 @@
     <meta property="og:image" content="https://manuamest.github.io/Portfolio/assets/img/profile.webp">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="canonical" href="https://manuamest.github.io/Portfolio/">
-    <link rel="preload" href="assets/img/profile.webp" as="image" fetchpriority="high">
-    <link rel="preload" href="assets/fonts/space-grotesk-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="assets/fonts/archivo-latin-wdth.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="assets/css/styles.css">
     <link rel="icon" type="image/png" href="assets/img/favicon.png">
     <script>
@@ -23,10 +22,10 @@
             const d = document.documentElement;
             d.classList.add('js');
             try {
-                if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !sessionStorage.getItem('booted')) {
-                    d.classList.add('booting');
+                if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !sessionStorage.getItem('evolved')) {
+                    d.classList.add('evolving');
                 }
-            } catch { /* storage unavailable: skip the boot sequence */ }
+            } catch { /* storage unavailable: skip the intro */ }
         })();
     </script>
     <script type="application/ld+json">
@@ -49,31 +48,26 @@
     <svg class="sprite" aria-hidden="true">
         <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
         <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v16M5 13l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-        <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7 3h10v5a5 5 0 0 1-10 0V3zM7 5H4v1a4 4 0 0 0 3.5 4M17 5h3v1a4 4 0 0 1-3.5 4M12 13v4M8.5 21h7M9.5 17h5l.5 4h-6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
         <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.9 1.2 1.9 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.3-3.1-.2-.4-.6-1.6.1-3.2 0 0 1-.3 3.4 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.7 1.6.3 2.8.1 3.2.8.8 1.3 1.9 1.3 3.1 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3"/></symbol>
         <symbol id="i-linkedin" viewBox="0 0 24 24"><path fill="currentColor" d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></symbol>
         <symbol id="i-copy" viewBox="0 0 24 24"><path d="M9 9h11v11H9zM5 15H4V4h11v1" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
         <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></symbol>
+        <symbol id="e-1" viewBox="0 0 100 100"><g fill="var(--blue)" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M50 31 90 50 50 69 10 50z"/></g></symbol>
+        <symbol id="e-2" viewBox="0 0 100 100"><g fill="var(--blue)" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M50 40 90 59 50 78 10 59z"/><path d="M50 22 90 41 50 60 10 41z"/></g></symbol>
+        <symbol id="e-3" viewBox="0 0 100 100"><g fill="var(--blue)" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M50 47 90 66 50 85 10 66z"/><path d="M50 31 90 50 50 69 10 50z"/><path d="M50 15 90 34 50 53 10 34z"/></g></symbol>
+        <symbol id="e-4" viewBox="0 0 100 100"><g fill="var(--blue)" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M50 54 90 73 50 92 10 73z"/><path d="M50 40 90 59 50 78 10 59z"/><path d="M50 26 90 45 50 64 10 45z"/><path d="M50 12 90 31 50 50 10 31z" fill="currentColor"/></g></symbol>
     </svg>
 
-    <div class="boot" aria-hidden="true">
-        <div class="boot-log">
-            <p>&gt; loading weights <b>manu_amestoy.pt</b></p>
-            <p>&gt; calibrating camera <b>ok</b></p>
-            <p>&gt; trophies detected <b>3</b></p>
-            <p>&gt; deploying to production</p>
-        </div>
-        <div class="boot-bar"><span></span></div>
+    <div class="intro" aria-hidden="true">
+        <p class="intro-form" id="intro-form">AI Junior Developer</p>
+        <div class="intro-bar"><span></span></div>
+        <p class="intro-note">evolving</p>
     </div>
-
-    <canvas class="fx" id="fx" aria-hidden="true"></canvas>
-    <div class="reticle" id="reticle" aria-hidden="true"><span class="reticle-tag">target · 0.97</span></div>
-    <div class="progress" aria-hidden="true"><span id="progress"></span></div>
 
     <a class="skip-link" href="#main-content">Skip to content</a>
 
     <header class="top" id="top">
-        <a class="brand" href="#home" aria-label="Manu Amestoy, back to top"><span>MA</span></a>
+        <a class="brand" href="#home" aria-label="Manu Amestoy, back to top"><img src="assets/img/profile.webp" width="36" height="36" alt=""><span>Manu Amestoy</span></a>
         <nav id="nav" aria-label="Main navigation">
             <a href="#wins">Wins</a>
             <a href="#impact">Impact</a>
@@ -81,98 +75,135 @@
             <a href="#projects">Projects</a>
             <a href="#contact">Contact</a>
         </nav>
-        <span class="status"><i></i>GenAI Developer @ DEUS</span>
         <a class="btn btn-sm" href="#contact">Let’s talk</a>
         <button class="menu" type="button" aria-controls="nav" aria-expanded="false" aria-label="Open menu"><span></span><span></span></button>
     </header>
 
     <main id="main-content">
         <section class="hero" id="home">
-            <div class="hero-copy">
-                <p class="hero-kicker">José Manuel Amestoy · AI Engineer</p>
-                <h1 class="hero-name"><span class="line">Manu</span><span class="line outline">Amestoy</span></h1>
-                <p class="hero-claim">I build AI that <span class="rotator" id="rotator">sees</span><span class="caret" aria-hidden="true"></span></p>
-                <p class="hero-lead">GenAI Developer at DEUS. Three-time hackathon winner. Two years shipping computer vision and GenAI systems that run in production, not in notebooks.</p>
-                <div class="hero-cta">
-                    <a class="btn" href="#wins">See the wins <svg><use href="#i-down"/></svg></a>
-                    <a class="btn btn-ghost" href="#projects">Explore projects</a>
-                    <a class="icon-link" href="https://github.com/manuamest" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><svg><use href="#i-github"/></svg></a>
-                    <a class="icon-link" href="https://www.linkedin.com/in/jose-manuel-amestoy-l%C3%B3pez-5a849629a/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><svg><use href="#i-linkedin"/></svg></a>
-                </div>
+            <canvas class="pitch" id="pitch" role="img" aria-label="Live simulation of a football match filmed by an automatic camera that follows the play on its own"></canvas>
+            <div class="hero-shade" aria-hidden="true"></div>
+
+            <div class="hud">
+                <p class="live"><i></i>Live simulation · a camera with no operator</p>
+                <dl class="telemetry" aria-hidden="true">
+                    <div><dt>Pan</dt><dd id="t-pan">0.0°</dd></div>
+                    <div><dt>Zoom</dt><dd id="t-zoom">×1.00</dd></div>
+                    <div><dt>Ball</dt><dd id="t-ball">0 km/h</dd></div>
+                </dl>
             </div>
 
-            <figure class="scan" id="scan">
-                <div class="scan-frame">
-                    <img src="assets/img/profile.webp" alt="José Manuel Amestoy" width="600" height="600" fetchpriority="high" decoding="async">
-                    <span class="scanline" aria-hidden="true"></span>
-                    <span class="box box-face" aria-hidden="true"><b>face · <em data-conf="0.99">0.99</em></b></span>
-                    <span class="box box-body" aria-hidden="true"><b>engineer · <em data-conf="0.97">0.97</em></b></span>
-                </div>
-                <span class="corner c1"></span><span class="corner c2"></span><span class="corner c3"></span><span class="corner c4"></span>
-                <figcaption class="chips">
-                    <span class="chip chip-a"><svg><use href="#i-trophy"/></svg> 3× hackathon winner</span>
-                    <span class="chip chip-b">Computer Vision</span>
-                    <span class="chip chip-c">GenAI @ DEUS</span>
-                </figcaption>
-            </figure>
+            <aside class="radar-card">
+                <canvas id="radar" width="480" height="312" aria-hidden="true"></canvas>
+                <p><b>Click the pitch to play the ball.</b> A toy version of the automatic sports camera I worked on in production.</p>
+            </aside>
 
-            <ul class="hero-stats" aria-label="Highlights">
-                <li><strong>3×</strong><span>first prizes: HackSpain26, HackUPC25, HackUDC25</span></li>
-                <li><strong class="xp" id="xp">2 years</strong><span>building production AI systems</span></li>
-                <li><strong>+80%</strong><span>inference-time improvement in production CV</span></li>
-                <li><strong>+750</strong><span>participants at HackUPC, Europe’s largest hackathon</span></li>
-            </ul>
+            <div class="hero-copy">
+                <p class="hero-role">Computer Vision &amp; GenAI Engineer</p>
+                <h1 class="name">Manu <span>Amestoy</span></h1>
+                <div class="hero-row">
+                    <p class="hero-lead">I build AI that <em>works in production.</em> GenAI Developer at DEUS and three-time hackathon winner.</p>
+                    <div class="hero-cta">
+                        <a class="btn btn-volt" href="#wins">See the wins <svg><use href="#i-down"/></svg></a>
+                        <a class="btn btn-ghost" href="#projects">Projects</a>
+                        <a class="icon-link" href="https://github.com/manuamest" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><svg><use href="#i-github"/></svg></a>
+                        <a class="icon-link" href="https://www.linkedin.com/in/jose-manuel-amestoy-l%C3%B3pez-5a849629a/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><svg><use href="#i-linkedin"/></svg></a>
+                    </div>
+                </div>
+            </div>
         </section>
 
-        <div class="marquee" aria-hidden="true">
-            <div class="marquee-track">
+        <div class="led" aria-hidden="true">
+            <div class="led-track">
                 <span>Computer Vision</span><span>GenAI</span><span>PyTorch</span><span>Real-time video</span><span>LLM agents</span><span>OpenCV</span><span>YOLO</span><span>FastAPI</span><span>Distributed workflows</span><span>C++</span>
                 <span>Computer Vision</span><span>GenAI</span><span>PyTorch</span><span>Real-time video</span><span>LLM agents</span><span>OpenCV</span><span>YOLO</span><span>FastAPI</span><span>Distributed workflows</span><span>C++</span>
             </div>
         </div>
 
-        <section class="wins band-blue" id="wins">
-            <div class="wins-head">
-                <p class="big-three" aria-hidden="true">3×</p>
-                <div>
-                    <h2 data-scramble>First place. Three times.</h2>
-                    <p>Small teams, a weekend, real sponsor challenges. Each first prize came with a working product built from scratch.</p>
-                </div>
+        <section class="who scene-paper" id="about">
+            <figure class="portrait reveal">
+                <img src="assets/img/profile.webp" alt="José Manuel Amestoy" width="600" height="600" decoding="async">
+                <figcaption>GenAI Developer at DEUS</figcaption>
+            </figure>
+            <div class="who-copy">
+                <h2 class="title">I like owning the <em>difficult middle.</em></h2>
+                <p>Between a model that works in a notebook and a system people rely on, there is detection that has to hold in real time, tests that have to run without a human and agents that have to recover when a worker dies. That middle is where I work.</p>
+                <p>AI Engineer focused on production-ready systems: computer vision, Python backends, automated testing, observability and distributed GenAI workflows. Outside work I build open-source tools and fast prototypes, which is how three hackathon wins happened.</p>
             </div>
-            <div class="trophies">
-                <article class="trophy tilt reveal">
-                    <div class="trophy-img"><img src="assets/img/hackspain.webp" width="1280" height="914" loading="lazy" decoding="async" alt="Team Dream Team V2 holding the HackSpain track winner cheque"><span class="rank">Track winner</span></div>
-                    <div class="trophy-body">
-                        <p class="meta">Sept 2026 · Madrid, UPM ETSIT · Theker track</p>
+            <ul class="stats" aria-label="Highlights">
+                <li class="reveal"><strong>3×</strong><span>hackathon winner: HackSpain 26, HackUPC 25, HackUDC 25</span></li>
+                <li class="reveal"><strong>2</strong><span>promotions in my first two years as an engineer</span></li>
+                <li class="reveal"><strong id="xp">2+ years</strong><span>building production AI systems</span></li>
+                <li class="reveal"><strong>+750</strong><span>participants at HackUPC, Europe’s largest hackathon</span></li>
+            </ul>
+        </section>
+
+        <section class="wins scene-ink" id="wins">
+            <header class="wins-head">
+                <p class="x3" aria-hidden="true">3×</p>
+                <div>
+                    <h2 class="title">Three hackathons. <em>Three wins.</em></h2>
+                    <p>Small teams, one weekend, real sponsor challenges. Each win came with a working product built from scratch.</p>
+                </div>
+            </header>
+
+            <div class="deck">
+                <article class="win win-a" style="--i:0">
+                    <div class="win-copy">
+                        <p class="tagline"><span class="medal">Track winner · Theker</span> Sept 2026 · Madrid, UPM ETSIT</p>
                         <h3>HackSpain 26</h3>
-                        <p>With team Dream Team V2, built <b>StackSpect</b>: a simulated robotic palletizer that weighs every package and stacks by centre of gravity.</p>
+                        <p>With team Dream Team V2 we built <b>StackSpect</b>: a robotic palletizing cell that weighs each package in the wrist and plans every placement around support and centre of gravity, so the pallet does not tip.</p>
                         <a class="text-link" href="https://github.com/STACKSPECT" target="_blank" rel="noopener noreferrer">StackSpect on GitHub <svg><use href="#i-arrow"/></svg></a>
+                        <figure class="print"><img src="assets/img/hackspain.webp" width="1280" height="914" loading="lazy" decoding="async" alt="Team Dream Team V2 holding the HackSpain track winner cheque"></figure>
+                    </div>
+                    <div class="toy" id="pallet-toy">
+                        <p class="toy-bar"><span class="live"><i></i>Running in your browser</span><span>Toy version of the StackSpect planner</span></p>
+                        <canvas id="pallet" width="1120" height="800" role="img" aria-label="A robotic arm stacks packages on a pallet while a marker shows where the centre of gravity sits"></canvas>
+                        <dl class="readout">
+                            <div><dt>Wrist load</dt><dd id="p-load">–</dd></div>
+                            <div><dt>Centre of gravity</dt><dd id="p-cog">0 cm off</dd></div>
+                            <div><dt>Packages</dt><dd id="p-count">0</dd></div>
+                        </dl>
+                        <div class="toy-ctl">
+                            <button class="switch" id="p-mode" type="button" aria-pressed="true"><i></i><span>Centre-of-gravity planner</span></button>
+                            <button class="chip-btn" id="p-heavy" type="button">Send a heavy one</button>
+                        </div>
                     </div>
                 </article>
-                <article class="trophy tilt reveal">
-                    <div class="trophy-img"><img src="assets/img/inditextech.webp" width="777" height="530" loading="lazy" decoding="async" alt="Winning team on stage at HackUPC with InditexTECH"><span class="rank">1st prize</span></div>
-                    <div class="trophy-body">
-                        <p class="meta">2025 · Barcelona · InditexTECH challenge · +750 participants</p>
+
+                <article class="win win-b" style="--i:1">
+                    <div class="win-copy">
+                        <p class="tagline"><span class="medal">1st prize · InditexTECH</span> 2025 · Barcelona · +750 participants</p>
                         <h3>HackUPC 2025</h3>
-                        <p>First prize at Europe’s largest hackathon with <b>EchoLook</b>: voice and visual fashion search, similarity ranking and virtual try-on.</p>
+                        <p>First prize in the InditexTECH challenge at Europe’s largest hackathon with <b>EchoLook</b>: describe a garment out loud or show a photo, and it finds it, ranks lookalikes and lets you try it on.</p>
                         <a class="text-link" href="https://github.com/EchoLook/echolook" target="_blank" rel="noopener noreferrer">EchoLook on GitHub <svg><use href="#i-arrow"/></svg></a>
                     </div>
+                    <div class="win-media">
+                        <div class="video">
+                            <video src="assets/img/echolook-demo.mp4" poster="assets/img/echolook-poster.webp" preload="none" muted loop playsinline width="960" height="518"></video>
+                            <button class="play" type="button" aria-label="Play the EchoLook demo"><svg><use href="#i-play"/></svg></button>
+                        </div>
+                        <figure class="print print-over"><img src="assets/img/inditextech.webp" width="777" height="530" loading="lazy" decoding="async" alt="The winning team on stage at HackUPC with InditexTECH"></figure>
+                    </div>
                 </article>
-                <article class="trophy tilt reveal">
-                    <div class="trophy-img"><img src="assets/img/denodo.webp" width="1280" height="854" loading="lazy" decoding="async" alt="Winning team at HackUDC with the Denodo challenge prize"><span class="rank">1st prize</span></div>
-                    <div class="trophy-body">
-                        <p class="meta">2025 · A Coruña · Denodo challenge · +250 participants</p>
+
+                <article class="win win-c" style="--i:2">
+                    <div class="win-copy">
+                        <p class="tagline"><span class="medal">1st prize · Denodo</span> 2025 · A Coruña · +250 participants</p>
                         <h3>HackUDC 2025</h3>
-                        <p>First prize at Galicia’s largest hackathon with an <b>enterprise data assistant</b> that answers business questions over Denodo data.</p>
+                        <p>First prize in the Denodo challenge at Galicia’s largest hackathon with an <b>enterprise data assistant</b>: an LLM that answers business questions over company data.</p>
                         <a class="text-link" href="https://github.com/martinge17/HackUDC25-Denodo" target="_blank" rel="noopener noreferrer">Project on GitHub <svg><use href="#i-arrow"/></svg></a>
+                    </div>
+                    <div class="win-media">
+                        <figure class="print print-big"><img src="assets/img/denodo.webp" width="1280" height="854" loading="lazy" decoding="async" alt="The winning team at HackUDC with the Denodo challenge prize"></figure>
                     </div>
                 </article>
             </div>
         </section>
 
-        <section class="impact band" id="impact">
+        <section class="impact scene-paper" id="impact">
             <div class="head">
-                <h2 data-scramble>Numbers from production.</h2>
+                <h2 class="title">Numbers from <em>production.</em></h2>
                 <p>Private work, anonymized: the challenge, what I built and what changed.</p>
             </div>
 
@@ -192,68 +223,84 @@
             </div>
 
             <div class="cases">
-                <article class="case case-wide reveal">
-                    <div>
-                        <h3>Real-time sports tracking &amp; automatic camera control</h3>
-                        <p>Detection, tracking, trajectory prediction and runtime optimisation for a live system that moves a camera on its own.</p>
-                        <p class="tags"><span>Python</span><span>C++</span><span>PyTorch</span><span>OpenCV</span></p>
-                    </div>
+                <article class="case reveal">
+                    <h3>Real-time sports tracking &amp; automatic camera control</h3>
+                    <p>Detection, tracking, trajectory prediction and runtime optimisation for a live system that moves a camera on its own. The simulation at the top of this page is the idea in miniature.</p>
                     <div class="pipe" role="img" aria-label="Pipeline: live video, detection, tracking, prediction, camera control">
-                        <div class="pipe-line"><span class="pulse"></span></div>
                         <span>Live video</span><span>Detection</span><span>Tracking</span><span>Prediction</span><span class="on">Camera</span>
                     </div>
+                    <p class="tags"><span>Python</span><span>C++</span><span>PyTorch</span><span>OpenCV</span></p>
                 </article>
+
                 <article class="case reveal">
                     <h3>Automated video testing</h3>
-                    <p>Repeatable video tests, trajectory evaluation and performance metrics.</p>
-                    <div class="bars" role="img" aria-label="Validation time from about 8 hours to about 1 hour">
+                    <p>Repeatable video tests, trajectory evaluation and performance metrics, so validating a release stopped eating a working day.</p>
+                    <div class="bars" role="img" aria-label="Validation time went from about 8 hours to about 1 hour">
                         <div><span>Before</span><i style="--w:100%"></i><b>~8h</b></div>
                         <div class="after"><span>After</span><i style="--w:12.5%"></i><b>~1h</b></div>
                     </div>
+                    <p class="tags"><span>Python</span><span>Automated testing</span><span>Observability</span></p>
                 </article>
-                <article class="case reveal">
-                    <h3>Distributed agent workflows</h3>
-                    <p>Parallel agent execution with tracking, checkpoints and failure recovery.</p>
-                    <div class="agents" role="img" aria-label="API sends jobs to a queue that feeds several workers">
-                        <span>API</span><i></i><span>Queue</span><i></i>
-                        <div><span>Worker 1</span><span>Worker 2</span><span>Worker N</span></div>
+
+                <article class="case case-live reveal">
+                    <div class="case-copy">
+                        <h3>Distributed agent workflows</h3>
+                        <p>Infrastructure that runs agents in parallel, tracks every job, saves checkpoints and recovers when something dies. Crash a worker and watch its job resume from the last checkpoint instead of starting over.</p>
+                        <p class="tags"><span>Task queues</span><span>Parallel execution</span><span>Failure recovery</span></p>
+                    </div>
+                    <div class="toy toy-agents" id="agents">
+                        <p class="toy-bar"><span class="live"><i></i>Running in your browser</span><span>Illustration, not the real system</span></p>
+                        <div class="queue"><span>Queue</span><div class="jobs" id="a-jobs"></div><b id="a-queued">0</b></div>
+                        <div class="workers" id="a-workers"></div>
+                        <dl class="readout">
+                            <div><dt>Jobs done</dt><dd id="a-done">0</dd></div>
+                            <div><dt>Crashes recovered</dt><dd id="a-rec">0</dd></div>
+                            <div><dt>Jobs lost</dt><dd>0</dd></div>
+                        </dl>
+                        <div class="toy-ctl">
+                            <button class="chip-btn chip-danger" id="a-crash" type="button">Crash a worker</button>
+                            <button class="chip-btn" id="a-more" type="button">Dispatch 8 more jobs</button>
+                        </div>
                     </div>
                 </article>
             </div>
         </section>
 
-        <section class="journey band" id="journey">
+        <section class="journey scene-blue" id="journey">
             <div class="head">
-                <h2 data-scramble>Every year, a new level.</h2>
-                <p>From junior developer to GenAI developer in under two and a half years.</p>
+                <h2 class="title">Four forms in <em>under three years.</em></h2>
+                <p>Every stage kept what the last one learned and added a new layer on top.</p>
             </div>
-            <ol class="levels">
-                <li class="lv reveal" style="--h:34%">
-                    <div class="lv-bar"></div>
+            <ol class="forms">
+                <li class="form reveal">
+                    <svg class="emblem" aria-hidden="true"><use href="#e-1"/></svg>
                     <time datetime="2024-07">Jul 2024</time>
                     <h3>AI Junior Developer</h3>
                     <p class="org">CINFO</p>
                     <p>Machine-learning and computer-vision algorithms for applied use cases.</p>
                 </li>
-                <li class="lv reveal" style="--h:55%">
-                    <div class="lv-bar"></div>
+                <li class="form reveal">
+                    <span class="trigger">promoted</span>
+                    <svg class="emblem" aria-hidden="true"><use href="#e-2"/></svg>
                     <time datetime="2025-09">Sep 2025</time>
                     <h3>AI &amp; Computer Vision Developer</h3>
-                    <p class="org">CINFO · promotion</p>
+                    <p class="org">CINFO</p>
                     <p>Sports tracking, automatic camera control, validation and monitoring tooling.</p>
                 </li>
-                <li class="lv reveal" style="--h:76%">
-                    <div class="lv-bar"></div>
+                <li class="form reveal">
+                    <span class="trigger">promoted</span>
+                    <svg class="emblem" aria-hidden="true"><use href="#e-3"/></svg>
                     <time datetime="2026-03">Mar 2026</time>
                     <h3>GenAI &amp; Computer Vision Engineer</h3>
-                    <p class="org">CINFO · promotion</p>
+                    <p class="org">CINFO</p>
                     <p>Production GenAI and CV systems, distributed agent infrastructure, real-time video reliability.</p>
                 </li>
-                <li class="lv lv-now reveal" style="--h:100%">
-                    <div class="lv-bar"><img src="assets/img/deus-logo.webp" width="52" height="52" alt="DEUS logo" loading="lazy"></div>
-                    <time datetime="2026-11">Nov 2026 · now</time>
+                <li class="form form-now reveal">
+                    <span class="trigger">new team</span>
+                    <svg class="emblem" aria-hidden="true"><use href="#e-4"/></svg>
+                    <time datetime="2026-11">Nov 2026 · current form</time>
                     <h3>GenAI Developer</h3>
-                    <p class="org">DEUS</p>
+                    <p class="org"><img src="assets/img/deus-logo.webp" width="28" height="28" alt="" loading="lazy">DEUS</p>
                     <p>Building generative AI solutions.</p>
                 </li>
             </ol>
@@ -263,26 +310,26 @@
             </div>
         </section>
 
-        <section class="projects band" id="projects">
+        <section class="projects scene-ink" id="projects">
             <div class="head">
-                <h2 data-scramble>Built to ship.</h2>
+                <h2 class="title">Built <em>to ship.</em></h2>
                 <p>Public projects, newest first. Open one to see it working.</p>
             </div>
             <div class="plist" id="plist">
-                <article class="proj" data-img="assets/img/stackspect-demo.webp">
+                <article class="proj">
                     <button class="proj-row" type="button" aria-expanded="false">
-                        <span class="y">2026</span><span class="t">StackSpect <svg class="award" aria-hidden="true"><use href="#i-trophy"/></svg><span class="sr">award winner</span></span><span class="c">Robotics &amp; simulation</span><span class="plus" aria-hidden="true"></span>
+                        <span class="y">2026</span><span class="t">StackSpect</span><span class="c"><b>Track winner</b> · Robotics</span><img class="thumb" src="assets/img/hackspain.webp" width="1280" height="914" alt="" loading="lazy"><span class="plus" aria-hidden="true"></span>
                     </button>
                     <div class="proj-more"><div class="proj-in">
                         <img src="assets/img/stackspect-demo.webp" width="560" height="348" loading="lazy" decoding="async" alt="StackSpect simulation: a UR10e arm stacking packages on a europallet">
                         <div>
-                            <p>A robotic arm that stacks pallets without tipping them over. The wrist weighs each package and every placement is planned around support and centre of gravity, with an observability platform that measures each run. Track winner at HackSpain 26.</p>
+                            <p>A robotic arm that stacks pallets without tipping them over. The wrist weighs each package and every placement is planned around support and centre of gravity, with an observability platform that measures each run.</p>
                             <p class="tags"><span>Python</span><span>MuJoCo</span><span>NumPy</span><span>Supabase</span><span>Next.js</span></p>
                             <a class="text-link" href="https://github.com/STACKSPECT" target="_blank" rel="noopener noreferrer">Explore organization <svg><use href="#i-arrow"/></svg></a>
                         </div>
                     </div></div>
                 </article>
-                <article class="proj" data-img="assets/img/localdeck-demo.webp">
+                <article class="proj">
                     <button class="proj-row" type="button" aria-expanded="false">
                         <span class="y">2026</span><span class="t">Localdeck</span><span class="c">Developer tools</span><span class="plus" aria-hidden="true"></span>
                     </button>
@@ -295,7 +342,7 @@
                         </div>
                     </div></div>
                 </article>
-                <article class="proj" data-img="assets/img/shelfpickva-demo.webp">
+                <article class="proj">
                     <button class="proj-row" type="button" aria-expanded="false">
                         <span class="y">2026</span><span class="t">ShelfPickVA</span><span class="c">Computer vision</span><span class="plus" aria-hidden="true"></span>
                     </button>
@@ -308,25 +355,22 @@
                         </div>
                     </div></div>
                 </article>
-                <article class="proj" data-img="assets/img/echolook-poster.webp">
+                <article class="proj">
                     <button class="proj-row" type="button" aria-expanded="false">
-                        <span class="y">2025</span><span class="t">EchoLook <svg class="award" aria-hidden="true"><use href="#i-trophy"/></svg><span class="sr">award winner</span></span><span class="c">Multimodal AI</span><span class="plus" aria-hidden="true"></span>
+                        <span class="y">2025</span><span class="t">EchoLook</span><span class="c"><b>1st prize</b> · Multimodal AI</span><img class="thumb" src="assets/img/inditextech.webp" width="777" height="530" alt="" loading="lazy"><span class="plus" aria-hidden="true"></span>
                     </button>
                     <div class="proj-more"><div class="proj-in">
-                        <div class="video">
-                            <video src="assets/img/echolook-demo.mp4" poster="assets/img/echolook-poster.webp" preload="none" muted loop playsinline width="960" height="518"></video>
-                            <button class="play" type="button" aria-label="Play EchoLook demo"><svg><use href="#i-play"/></svg></button>
-                        </div>
+                        <img src="assets/img/echolook-poster.webp" width="960" height="518" loading="lazy" decoding="async" alt="EchoLook, an AI-powered fashion search app">
                         <div>
-                            <p>Find, try on and buy clothes with voice search, visual retrieval and virtual try-on. First prize with InditexTECH at HackUPC 2025.</p>
+                            <p>Find, try on and buy clothes with voice search, visual retrieval and virtual try-on. First prize with InditexTECH at HackUPC 2025; the demo plays in the wins section above.</p>
                             <p class="tags"><span>Vue</span><span>Python</span><span>PyTorch</span><span>Gemini</span><span>Whisper</span></p>
                             <a class="text-link" href="https://github.com/EchoLook/echolook" target="_blank" rel="noopener noreferrer">Explore repository <svg><use href="#i-arrow"/></svg></a>
                         </div>
                     </div></div>
                 </article>
-                <article class="proj" data-img="assets/img/hackudc2025.webp">
+                <article class="proj">
                     <button class="proj-row" type="button" aria-expanded="false">
-                        <span class="y">2025</span><span class="t">Enterprise Data Assistant <svg class="award" aria-hidden="true"><use href="#i-trophy"/></svg><span class="sr">award winner</span></span><span class="c">LLM assistant</span><span class="plus" aria-hidden="true"></span>
+                        <span class="y">2025</span><span class="t">Enterprise Data Assistant</span><span class="c"><b>1st prize</b> · LLM assistant</span><img class="thumb" src="assets/img/denodo.webp" width="1280" height="854" alt="" loading="lazy"><span class="plus" aria-hidden="true"></span>
                     </button>
                     <div class="proj-more"><div class="proj-in">
                         <img src="assets/img/hackudc2025.webp" width="800" height="448" loading="lazy" decoding="async" alt="HackUDC 2025 Denodo challenge card">
@@ -337,9 +381,9 @@
                         </div>
                     </div></div>
                 </article>
-                <article class="proj" data-img="assets/img/dicomviewer.webp">
+                <article class="proj">
                     <button class="proj-row" type="button" aria-expanded="false">
-                        <span class="y">2024</span><span class="t">Medical AR Viewer</span><span class="c">Thesis · AR</span><span class="plus" aria-hidden="true"></span>
+                        <span class="y">2024</span><span class="t">Medical AR Viewer</span><span class="c">Thesis · AR</span><img class="thumb" src="assets/img/dicomviewer.webp" width="800" height="448" alt="" loading="lazy"><span class="plus" aria-hidden="true"></span>
                     </button>
                     <div class="proj-more"><div class="proj-in">
                         <img src="assets/img/dicomviewer.webp" width="800" height="448" loading="lazy" decoding="async" alt="Medical DICOM images viewed in augmented reality">
@@ -350,43 +394,39 @@
                         </div>
                     </div></div>
                 </article>
-                <article class="proj" data-img="assets/img/soccerimgdetector.webp">
+                <article class="proj">
                     <button class="proj-row" type="button" aria-expanded="false">
-                        <span class="y">2024</span><span class="t">SoccerImgDetector</span><span class="c">Classical CV</span><span class="plus" aria-hidden="true"></span>
+                        <span class="y">2024</span><span class="t">SoccerImgDetector</span><span class="c">Classical CV</span><img class="thumb" src="assets/img/soccerimgdetector.webp" width="800" height="446" alt="" loading="lazy"><span class="plus" aria-hidden="true"></span>
                     </button>
                     <div class="proj-more"><div class="proj-in">
                         <img src="assets/img/soccerimgdetector.webp" width="800" height="446" loading="lazy" decoding="async" alt="Soccer pitch with detected lines and ball">
                         <div>
-                            <p>Pitch, line and ball detection with classical OpenCV techniques, the seed of my sports-tracking work.</p>
+                            <p>Pitch, line and ball detection with classical OpenCV techniques: where the sports-tracking work started.</p>
                             <p class="tags"><span>Python</span><span>OpenCV</span></p>
                             <a class="text-link" href="https://github.com/manuamest/SoccerImgDetector" target="_blank" rel="noopener noreferrer">Explore repository <svg><use href="#i-arrow"/></svg></a>
                         </div>
                     </div></div>
                 </article>
             </div>
-            <img class="peek" id="peek" src="assets/img/echolook-poster.webp" alt="" loading="lazy">
-        </section>
 
-        <section class="stack band" id="stack" aria-labelledby="stack-title">
-            <div class="head">
-                <h2 id="stack-title" data-scramble>The whole AI lifecycle.</h2>
-                <p>Where models, software and production constraints meet.</p>
-            </div>
-            <div class="rows">
-                <div class="row"><h3>Computer vision &amp; ML</h3><p>Python · C++ · PyTorch · OpenCV · YOLO · ResNet · Embeddings</p></div>
-                <div class="row"><h3>GenAI &amp; agents</h3><p>LLM integrations · Structured outputs · Tool-based workflows · Distributed execution</p></div>
-                <div class="row"><h3>Backend &amp; systems</h3><p>FastAPI · Flask · REST APIs · Async processing · Task queues</p></div>
-                <div class="row"><h3>Production</h3><p>Docker · CI/CD · Monitoring · Observability · GCP · Git</p></div>
+            <div class="stack" id="stack">
+                <h3 class="stack-title">The whole AI lifecycle</h3>
+                <div class="rows">
+                    <div class="row"><h4>Computer vision &amp; ML</h4><p>Python · C++ · PyTorch · OpenCV · YOLO · ResNet · Embeddings</p></div>
+                    <div class="row"><h4>GenAI &amp; agents</h4><p>LLM integrations · Structured outputs · Tool-based workflows · Distributed execution</p></div>
+                    <div class="row"><h4>Backend &amp; systems</h4><p>FastAPI · Flask · REST APIs · Async processing · Task queues</p></div>
+                    <div class="row"><h4>Production</h4><p>Docker · CI/CD · Monitoring · Observability · GCP · Git</p></div>
+                </div>
             </div>
         </section>
 
         <section class="contact" id="contact">
             <p class="contact-kicker">Open to Computer Vision, GenAI and Applied AI challenges</p>
-            <h2 class="contact-title"><a href="mailto:amestoymanu@gmail.com">Let’s build what’s next<svg><use href="#i-arrow"/></svg></a></h2>
+            <h2 class="contact-title"><a href="mailto:amestoymanu@gmail.com">Let’s build <em>what’s next</em><svg><use href="#i-arrow"/></svg></a></h2>
             <div class="contact-row">
                 <button class="mail" id="copy" type="button" data-email="amestoymanu@gmail.com"><span>amestoymanu@gmail.com</span><svg><use href="#i-copy"/></svg><em id="copied">Copied</em></button>
-                <a class="btn btn-dark" href="https://www.linkedin.com/in/jose-manuel-amestoy-l%C3%B3pez-5a849629a/" target="_blank" rel="noopener noreferrer"><svg><use href="#i-linkedin"/></svg> LinkedIn</a>
-                <a class="btn btn-dark" href="https://github.com/manuamest" target="_blank" rel="noopener noreferrer"><svg><use href="#i-github"/></svg> GitHub</a>
+                <a class="btn btn-ink" href="https://www.linkedin.com/in/jose-manuel-amestoy-l%C3%B3pez-5a849629a/" target="_blank" rel="noopener noreferrer"><svg><use href="#i-linkedin"/></svg> LinkedIn</a>
+                <a class="btn btn-ink" href="https://github.com/manuamest" target="_blank" rel="noopener noreferrer"><svg><use href="#i-github"/></svg> GitHub</a>
             </div>
             <p class="giant" aria-hidden="true">Amestoy</p>
         </section>
@@ -398,5 +438,8 @@
     </footer>
 
     <script src="assets/js/main.js" defer></script>
+    <script src="assets/js/pitch.js" defer></script>
+    <script src="assets/js/pallet.js" defer></script>
+    <script src="assets/js/agents.js" defer></script>
 </body>
 </html>
