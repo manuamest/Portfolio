@@ -476,6 +476,9 @@ dialog.arcade::backdrop { background: #04060f; }
 .f-cost { font: 500 12.5px var(--mono); color: var(--acc); }
 .f-item:disabled .f-cost { color: rgb(var(--paper-rgb) / .7); }
 .f-big { border-style: dashed; }
+.f-item.nudge { animation: nudge .5s; }
+.f-empty { margin: 4px 2px; font-size: 13.5px; line-height: 1.4; color: rgb(var(--paper-rgb) / .7); }
+@keyframes nudge { 25%, 75% { transform: translateX(-5px); } 50% { transform: translateX(5px); } }
 .f-big.ready { background: var(--navy); color: var(--on-navy); border-style: solid; animation: ping 1.8s infinite; }
 .f-big.ready small, .f-big.ready .f-cost, .f-big.ready .f-name i { color: var(--on-navy); }
 .factory .m-banner { width: max-content; max-width: 90vw; }
