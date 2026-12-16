@@ -2,7 +2,7 @@
 
 ## Project Shape
 
-- This is a static GitHub Pages site with no package manifest, build step, or automated test suite. The runtime entrypoint is `index.html`; styling lives in `assets/css/styles.css` and behavior in four deferred scripts: `assets/js/main.js` (page behavior) plus one file per live toy (`pitch.js`, `pallet.js`, `agents.js`).
+- This is a static GitHub Pages site with no package manifest, build step, or automated test suite. The runtime entrypoint is `index.html`; styling lives in `assets/css/styles.css` and behavior in five deferred scripts: `assets/js/main.js` (page behavior), `cosmos.js` (hero backdrop), `factory.js` and `match.js` (the two games in Experience) and `pallet.js` (the StackSpect toy).
 - Production is hosted at `https://manuamest.github.io/Portfolio/`. Keep asset URLs relative (`assets/...`), not root-relative (`/assets/...`), or deployment under the `/Portfolio/` subpath will break.
 - Treat executable files as authoritative. `README.md` is currently stale: fonts and icons are self-hosted, and there is no Google Fonts, Font Awesome or particles.js dependency.
 
@@ -24,23 +24,32 @@ npx --yes lighthouse http://127.0.0.1:4173/ --quiet \
   --output=json --output-path=/tmp/portfolio-lighthouse.json
 ```
 
+## Design Direction (decided with the owner)
+
+- The first screen is about who he is: cut-out portrait (`assets/img/profile-cutout.webp`), name, one-line claim and proof chips. It must never present a team project as if it were his alone; work he was part of lives in Experience, worded as team work.
+- Palette: ink `#05070d`, paper `#f1efe7`, cobalt `#2647f2`, flame `#ff4a2e` (main accent) and gold `#ffc43d` (small highlights only). No green or yellow-green accent: it was tried and rejected.
+- Space theme with spirals and escalating scale. The owner's favourite anime is an inspiration for that mood only; do not reproduce its characters, logo or art. The hero kicker is a deliberate wink at it and that is as far as it goes.
+- No cursor-following effects and no detection boxes over the portrait: both were tried and rejected.
+- The "top secret" dossier in Projects hints that he is making his own videogame. It must not gain any detail (name, genre, engine, dates) unless he provides it.
+
 ## Non-Obvious Constraints
 
-- Fonts are self-hosted latin subsets in `assets/fonts/`: Archivo (one variable file, the width axis 62–125% is animated on titles and project rows, so keep the variable file), Instrument Serif italic (the `<em>` accents) and JetBrains Mono (labels). Icons and the journey emblems are an inline SVG sprite at the top of `index.html` (`<use href="#i-...">`, `#e-1` to `#e-4`), so there is no icon font.
-- `index.html` adds `js` to `<html>` and, once per session, `evolving` for the short intro overlay (skipped under reduced motion). Reveal, counters and title widening only hide content behind `.js`, so the page stays readable without JavaScript.
-- The page has three live toys, each a simplified illustration of real work, never the proprietary system:
-  - `pitch.js`: the hero match with an automatic camera (agent-based players, hand-written perspective projection, spring camera with predictive lead, radar with the camera footprint). Clicking the pitch plays the ball there.
-  - `pallet.js`: the StackSpect palletizer in the HackSpain card (isometric canvas, grid heightmap planner that minimises centre-of-gravity offset, with a switch to a naive first-free-spot mode).
-  - `agents.js`: the agent queue in the Impact section (DOM only, checkpoints and crash recovery).
-- Every toy must only run while it is on screen and the tab is visible (IntersectionObserver plus `visibilitychange`), and must render a static frame under `prefers-reduced-motion`. These are the only per-frame loops on the page; do not add background animation libraries (particles.js caused repeated long tasks under CPU throttling).
-- No cursor-following effects and no detection boxes over the portrait: both were tried and rejected by the owner.
-- `main.js` sizes the hero name and the giant surname in the contact section to the container width (`fitName`, measured on a hidden probe so the entrance animation does not skew it), and only enables the sticky stacked win cards (`.deck.stacking`) when every card fits the viewport (`fitDeck`). Re-check both after changing card content or type sizes.
+- Fonts are self-hosted latin subsets in `assets/fonts/`: Archivo (one variable file, the width axis 62–125% is animated on titles and project rows, so keep the variable file), Instrument Serif italic (the `<em>` accents) and JetBrains Mono (labels). Icons are an inline SVG sprite at the top of `index.html` (`<use href="#i-...">`), so there is no icon font.
+- `index.html` adds `js` to `<html>`. Reveal, counters and title widening only hide content behind `.js`, so the page stays readable without JavaScript.
+- Experience has one playable game per company. Each opens in a full-screen `<dialog class="arcade">` from a `[data-game]` poster button; `main.js` calls `showModal()` and dispatches `game:start` on the dialog, and each game stops its loop on the dialog's `close` event. Both are simplified illustrations written for this page, never the proprietary systems:
+  - `factory.js` (DEUS, "The app that builds itself"): a flow of four steps that the player first runs by hand and then automates by installing six modules, ending with the system adding its own lanes along a spiral. Stage texts and thresholds are in the `MODS` table.
+  - `match.js` (CINFO, "The camera with no operator"): a red v blue match with a first-person kick-off, an automatic spring camera, click-to-track with live stats and heatmap, a tracker view, dead-ball restarts, fouls, goals with a replay from a second camera, and a few easter eggs. `dialog.matchDebug` (`ff(seconds)`, `info()`, `lock(i)`, `kickOff()`, `releaseDog()`) exists only to drive it from tests.
+- The poster images of both games (`assets/img/game-deus.webp`, `game-cinfo.webp`) are screenshots of the games themselves. Retake them if the games change visibly.
+- `pallet.js` is the StackSpect palletizer in the HackSpain card (isometric canvas, grid heightmap planner that minimises centre-of-gravity offset, with a switch to a naive first-free-spot mode).
+- `cosmos.js` and `pallet.js` only run while on screen and with the tab visible (IntersectionObserver plus `visibilitychange`); the games only run while their dialog is open. All of them render a static or minimal frame under `prefers-reduced-motion`. Do not add background animation libraries (particles.js caused repeated long tasks under CPU throttling).
+- `main.js` sizes the hero name to its column and the giant surname in the contact section to the container width (`fitName`, measured on a hidden probe so the entrance animation does not skew it), and only enables the sticky stacked win cards (`.deck.stacking`) when every card fits the viewport (`fitDeck`). Re-check both after changing card content or type sizes.
 - Do not replace `assets/img/echolook-demo.mp4` with an animated GIF/WebP or autoplay it. The poster plus click-to-play MP4 and `preload="none"` avoid severe main-thread blocking measured in Lighthouse. The poster is a frame of that video showing the product UI.
 - The experience counter (`#xp`) start date is hard-coded as July 1, 2024 in `main.js`; keep the visible HTML fallback valid because crawlers may not run JavaScript.
-- Professional-impact cases are intentionally anonymized. Keep the validation improvement approximate (`~8h`, `~1h`, `~87%`) and do not add proprietary architecture details without explicit approval.
+- Professional-impact figures are intentionally anonymized. Keep the validation improvement approximate (`~8h`, `~1h`, `~87%`) and do not add proprietary architecture details beyond what the owner has approved on the page.
+- Photos of people come from the owner (hackathon photos) or from the projects' own repositories. Captions describe the scene and never name individuals.
 - There is no CV file in the repository. Do not add a Download CV link until a real asset or verified external URL is available.
 
 ## Visual Verification
 
-- Check at least 1440px desktop and 390px mobile, plus one short laptop viewport (about 1366x650) for the hero name and the stacked win cards. The mobile breakpoint is 960px; the win cards only stack from 1100px up, and the radar card hides below that.
-- Verify keyboard focus, Escape-to-close for the mobile menu, project accordions, the three toys (click on the pitch, planner switch and heavy package, crash a worker), reduced-motion behavior, the EchoLook poster/video, and all external project links.
+- Check at least 1440px desktop and 390px mobile, plus one short laptop viewport (about 1366x650) for the hero name and the stacked win cards. The mobile breakpoint is 960px; the win cards only stack from 1100px up, and the game HUDs switch to their compact layout below 700px.
+- Verify keyboard focus, Escape-to-close for the mobile menu and for both game dialogs, project accordions, both games end to end (thirteen clicks to the finale in the DEUS game; kick-off, click a player, a goal with its replay and full time in the CINFO game), the palletizer (planner switch and heavy package), reduced-motion behavior, the EchoLook poster/video, and all external project links.
