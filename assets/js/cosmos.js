@@ -49,12 +49,20 @@
         canvas.height = Math.round(H * dpr);
         const wide = W > 960;
         const sunX = me.left - box.left + me.width * 0.5;
-        const horizon = me.top - box.top + me.height * (wide ? 0.56 : 0.66);
+        let horizon = me.top - box.top + me.height * (wide ? 0.84 : 0.66);
+        /* keep the rim below the buttons on wide but short screens */
+        const cta = wide && document.querySelector('.hero-cta')?.getBoundingClientRect();
         planet.r = Math.max(W, H) * (wide ? 1.5 : 2.4);
         planet.x = wide ? sunX - W * 0.12 : sunX;
         /* place the centre so the rim passes through the sun point */
         const dx = sunX - planet.x;
         planet.y = horizon + Math.sqrt(planet.r * planet.r - dx * dx);
+        if (cta) {
+            const cx = cta.right - box.left;
+            const rimY = planet.y - Math.sqrt(Math.max(0, planet.r * planet.r - (cx - planet.x) ** 2));
+            const clear = cta.bottom - box.top + 24 - rimY;
+            if (clear > 0) { horizon += clear; planet.y += clear; }
+        }
         planet.sun = Math.atan2(horizon - planet.y, dx);
     };
 
