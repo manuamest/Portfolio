@@ -147,7 +147,52 @@
             return span;
         }));
     }
-    document.querySelectorAll('.reveal, .title, .giant').forEach((el) => revealObserver.observe(el));
+    document.querySelectorAll('.reveal, .title, .giant, .chapter').forEach((el) => revealObserver.observe(el));
+
+    /* The portrait rises only once it has arrived, so it never pops in late. */
+    const me = document.querySelector('.hero-me');
+    const meImg = me?.querySelector('img');
+    if (meImg) {
+        const ready = () => me.classList.add('ok');
+        if (meImg.complete) ready();
+        else { meImg.addEventListener('load', ready, { once: true }); meImg.addEventListener('error', ready, { once: true }); }
+    }
+
+    /* Lazy images fade in once they have arrived instead of popping in. */
+    document.querySelectorAll('img[loading="lazy"]').forEach((img) => {
+        if (img.complete && img.naturalWidth) return;
+        img.classList.add('fade');
+        const done = () => img.classList.add('ok');
+        img.addEventListener('load', done, { once: true });
+        img.addEventListener('error', done, { once: true });
+    });
+
+    /* Hackathon photos develop like instant film the first time they are seen. */
+    const filmObserver = new IntersectionObserver((entries, obs) => {
+        entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            const img = entry.target.querySelector('img');
+            const develop = () => entry.target.classList.add('dev');
+            if (!img || (img.complete && img.naturalWidth)) develop();
+            else img.addEventListener('load', develop, { once: true });
+            obs.unobserve(entry.target);
+        });
+    }, { threshold: 0.4 });
+    document.querySelectorAll('.print').forEach((el) => filmObserver.observe(el));
+
+    /* On phones the browser bar takes the colour of the section under it. */
+    const metas = [...document.querySelectorAll('meta[name="theme-color"]')];
+    let underBar = null;
+    const paintBar = () => {
+        const bg = underBar && getComputedStyle(underBar).backgroundColor;
+        if (bg && bg !== 'rgba(0, 0, 0, 0)') metas.forEach((m) => m.setAttribute('content', bg));
+    };
+    const barObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => { if (entry.isIntersecting) underBar = entry.target; });
+        paintBar();
+    }, { rootMargin: '0px 0px -96% 0px' });
+    document.addEventListener('themechange', () => requestAnimationFrame(paintBar));
+    document.querySelectorAll('main > section, .led, .foot').forEach((el) => barObserver.observe(el));
 
     /* The win cards pile up like a deck, but only when each one fits on screen. */
     const deck = document.querySelector('.deck');
@@ -162,9 +207,20 @@
     addEventListener('load', fitDeck);
 
     /* Projects accordion. */
+    /* Demo clips are only downloaded when their project is opened. */
     document.querySelectorAll('.proj-row').forEach((btn) => {
         btn.addEventListener('click', () => {
-            btn.setAttribute('aria-expanded', String(btn.getAttribute('aria-expanded') !== 'true'));
+            const open = btn.getAttribute('aria-expanded') !== 'true';
+            btn.setAttribute('aria-expanded', String(open));
+            btn.nextElementSibling?.querySelectorAll('video.demo').forEach((video) => {
+                if (!open) { video.pause(); return; }
+                if (!video.getAttribute('src')) {
+                    video.poster = video.dataset.poster;
+                    video.src = video.dataset.src;
+                    if (reduced) video.controls = true;
+                }
+                if (!reduced) video.play().catch(() => {});
+            });
         });
     });
 
