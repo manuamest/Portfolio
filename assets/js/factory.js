@@ -1,10 +1,11 @@
 /* "The app that builds itself": an incremental game about the kind of system
-   I work on at DEUS. You start by running every step of a use case by hand,
-   earn credits for each one you ship and decide what to build next: a code
-   factory, a flow engine, an orchestrator, more agents, faster models,
-   reusable blocks, checkpoints so crashed agents do not lose their work, and
-   finally a use-case factory that designs new flows by itself. From there
-   the system grows on its own, flow after flow, until you point it at itself.
+   I work on at DEUS. You start by running every step of a feature by hand,
+   earn credits for each one you ship and decide what to build next: a
+   ghostwriter, a loom, a conductor, more agents, faster models, reusable
+   blocks, checkpoints so crashed agents do not lose their work, and finally a
+   genesis core that comes up with new pipelines by itself. From there the
+   system grows on its own, pipeline after pipeline, until you point it at
+   itself. The names are invented for the game, not the product's.
    A toy drawn on a 2D canvas, not the real product. The loop only runs while
    the dialog is open. */
 (() => {
@@ -85,30 +86,30 @@
     const capped = (n) => (S.up.self ? Infinity : n);
 
     const ITEMS = [
-        { id: 'code', name: 'Code factory', desc: 'Writes the code and its tests. You only spec and ship.',
+        { id: 'code', name: 'Ghostwriter', desc: 'Writes the code and its tests. You only spec and ship.',
             cost: () => 20, show: () => true, owned: () => S.up.code, buy: () => { S.up.code = true; } },
-        { id: 'flow', name: 'Flow engine', desc: 'Chains the four steps into a flow: one click runs a whole use case.',
+        { id: 'flow', name: 'Loom', desc: 'Weaves the four steps into one thread: one click runs a whole feature.',
             cost: () => 40, show: () => S.up.code, owned: () => S.up.flow, buy: () => { S.up.flow = true; } },
-        { id: 'orch', name: 'Orchestrator', desc: 'Starts the next use case on its own. Income without clicks.',
+        { id: 'orch', name: 'Conductor', desc: 'Starts the next feature on its own. Income without clicks.',
             cost: () => 80, show: () => S.up.flow, owned: () => S.up.orch, buy: () => { S.up.orch = true; } },
-        { id: 'agent', name: 'Agent', desc: 'One more lane running flows in parallel.', repeat: true,
+        { id: 'agent', name: 'Agent', desc: 'One more lane running features in parallel.', repeat: true,
             cost: () => 60 * 1.55 ** (S.up.lanes - 1), show: () => S.up.orch, level: () => S.up.lanes, max: () => 6, manualOnly: true,
             buy: () => { S.up.lanes++; S.lanes.push(makeLane()); } },
         { id: 'models', name: 'Faster models', desc: 'Every step runs 35% faster.', repeat: true,
             cost: () => 60 * 1.7 ** S.up.models, show: () => S.up.orch, level: () => S.up.models, max: () => capped(10),
             buy: () => { S.up.models++; } },
-        { id: 'reuse', name: 'Reusable blocks', desc: 'Each use case is worth 60% more.', repeat: true,
+        { id: 'reuse', name: 'Reusable blocks', desc: 'Each feature is worth 60% more.', repeat: true,
             cost: () => 90 * 1.85 ** S.up.reuse, show: () => S.up.orch, level: () => S.up.reuse, max: () => capped(10),
             buy: () => { S.up.reuse++; } },
         { id: 'check', name: 'Checkpoints', desc: 'A crashed agent resumes from its last step instead of losing the work.',
             cost: () => 250, show: () => S.up.orch && S.up.lanes >= 2, owned: () => S.up.check,
             buy: () => { S.up.check = true; S.lanes.forEach((l) => { if (l.down) reboot(l, true); }); } },
-        { id: 'ucf', name: 'Use-case factory', desc: 'Finds and designs new use cases by itself. This is where it starts to grow.', big: true,
+        { id: 'ucf', name: 'Genesis core', desc: 'Comes up with new features and designs their pipelines by itself. This is where it starts to grow.', big: true,
             cost: () => 900, show: () => S.up.orch && S.up.lanes >= 2, owned: () => S.up.ucf, buy: () => bloom() },
-        { id: 'tpl', name: 'Flow templates', desc: 'The factory designs new flows 30% faster.', repeat: true,
+        { id: 'tpl', name: 'Blueprints', desc: 'The core designs new pipelines 30% faster.', repeat: true,
             cost: () => 1500 * 2.1 ** S.up.tpl, show: () => S.up.ucf, level: () => S.up.tpl, max: () => capped(6),
             buy: () => { S.up.tpl++; S.spawnEvery *= 0.7; } },
-        { id: 'self', name: 'Point it at itself', desc: 'The factory starts buying its own upgrades.', big: true,
+        { id: 'self', name: 'Point it at itself', desc: 'The core starts buying its own upgrades.', big: true,
             cost: () => 25000, show: () => S.up.ucf, owned: () => S.up.self,
             buy: () => { S.up.self = true; S.up.check = true; S.spawnEvery *= 0.6; S.rings.push({ x: 0, y: 0, t: 0, big: true }); S.shake = reduced ? 0 : 0.3; } },
     ];
@@ -179,7 +180,7 @@
         S.spawnClock = 1.1;
         S.shake = reduced ? 0 : 0.5;
         S.rings.push({ x: 0, y: 0, t: 0, big: true });
-        banner('Use-case factory online', 'It designs its own flows now. Watch.', 2.6);
+        banner('Genesis core online', 'It designs its own pipelines now. Watch.', 2.6);
     }
     const spawn = () => {
         const n = S.gen.length;
@@ -199,7 +200,7 @@
     };
     const finale = () => {
         S.finale = true;
-        banner('It no longer needs you.', `${fmt(S.shipped)} use cases shipped · ${S.clicks} clicks from you`, 7);
+        banner('It no longer needs you.', `${fmt(S.shipped)} features shipped · ${S.clicks} clicks from you`, 7);
     };
 
     let bannerT = 0;
@@ -251,16 +252,16 @@
         const u = S.up;
         if (S.finale) return 'That is the job: build the thing that builds the thing.';
         if (S.toastT > 0) return S.toast;
-        if (u.self) return 'Pointed at itself: it designs its own flows and buys its own upgrades.';
-        if (u.ucf) return S.gen.length < 30 ? 'Every new flow wires itself to the last ones. Income streams in along the branches.' : 'Templates make it design faster. Pointing it at itself closes the loop.';
+        if (u.self) return 'Pointed at itself: it designs its own pipelines and buys its own upgrades.';
+        if (u.ucf) return S.gen.length < 30 ? 'Every new pipeline wires itself to the last ones. Income streams in along the branches.' : 'Blueprints make it design faster. Pointing it at itself closes the loop.';
         if (u.orch) {
             if (S.lanes.some((l) => l.down)) return 'An agent crashed and lost its work. Click it to reboot it, or buy checkpoints.';
             if (u.lanes < 2) return 'It runs on its own now. Spend on agents, speed or value. Agents sometimes crash.';
-            return S.credits < 900 && !u.check && S.crashes ? 'Crashes cost you work. Checkpoints, or straight to the use-case factory?' : 'Save for the use-case factory. That is where it gets interesting.';
+            return S.credits < 900 && !u.check && S.crashes ? 'Crashes cost you work. Checkpoints, or straight to the genesis core?' : 'Save for the genesis core. That is where it gets interesting.';
         }
-        if (u.flow) return 'One click now runs the whole flow. An orchestrator would start them for you.';
-        if (u.code) return 'Code and tests write themselves. You still spec and ship. Next: a flow engine.';
-        return S.shipped ? 'Ten credits per use case. A code factory costs 20: buy it in the panel.' : 'A use case comes in. Run its four steps yourself: click the lit step, or the button.';
+        if (u.flow) return 'One click now runs the whole feature. A conductor would start them for you.';
+        if (u.code) return 'Code and tests write themselves. You still spec and ship. Next: the loom.';
+        return S.shipped ? 'Ten credits per feature. A ghostwriter costs 20: buy it in the panel.' : 'A feature request comes in. Run its four steps yourself: click the lit step, or the button.';
     };
 
     const target = () => {
@@ -276,7 +277,7 @@
         const i = target();
         const l = S.lanes[i];
         if (l.down) return `Reboot agent ${i + 1}`;
-        if (l.job && !l.job.go) return S.up.flow && l.job.pos === 0 ? 'Run the flow' : VERB[Math.floor(l.job.pos)];
+        if (l.job && !l.job.go) return S.up.flow && l.job.pos === 0 ? 'Run it all' : VERB[Math.floor(l.job.pos)];
         return 'Lend a hand';
     };
 
@@ -616,12 +617,12 @@
             ctx.stroke();
         }
 
-        /* The pipeline: orchestrator, use-case factory and the agents' lanes */
+        /* The pipeline: conductor, genesis core and the agents' lanes */
         if (S.up.orch && k > 6) {
             S.lanes.forEach((_, i) => wire(-4.6, 0, -3.75, laneY(i), k, 0.5));
             if (S.up.ucf) wire(-6.75, 0, -6.3, 0, k, 0.6);
-            drawBox(-5.45, 0, 1.7, 1, ['Orches-', 'trator'], k);
-            if (S.up.ucf) drawBox(-7.75, 0, 2, 1.2, ['Use-case', 'factory'], k);
+            drawBox(-5.45, 0, 1.7, 1, ['Con-', 'ductor'], k);
+            if (S.up.ucf) drawBox(-7.75, 0, 2, 1.2, ['Genesis', 'core'], k);
         }
         S.lanes.forEach((l, i) => drawLane(l, i, k));
         for (const f of S.floaters) {
