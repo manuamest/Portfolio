@@ -1133,19 +1133,26 @@
         galaxyDots.push([Math.cos(a) * t, Math.sin(a) * t, Math.random()]);
     }
     const STANDS = [
-        { a: [-64, 41, 1.2], b: [64, 41, 1.2], c: [64, 61, 14], d: [-64, 61, 14], n: 880, team: -1 },
-        { a: [62, 40, 1.2], b: [62, -40, 1.2], c: [79, -40, 12.5], d: [79, 40, 12.5], n: 400, team: 1 },
-        { a: [-62, -40, 1.2], b: [-62, 40, 1.2], c: [-79, 40, 12.5], d: [-79, -40, 12.5], n: 400, team: 0 },
+        { a: [-64, 41, 1.2], b: [64, 41, 1.2], c: [64, 61, 14], d: [-64, 61, 14], n: 1100, team: -1 },
+        { a: [62, 40, 1.2], b: [62, -40, 1.2], c: [79, -40, 12.5], d: [79, 40, 12.5], n: 460, team: 1 },
+        { a: [-62, -40, 1.2], b: [-62, 40, 1.2], c: [-79, 40, 12.5], d: [-79, -40, 12.5], n: 460, team: 0 },
     ];
+    /* Fans sit in rows of seats, back rows first so the front ones overlap them. */
+    const ROWS = 11;
+    const SKIN = ['#f1c7a5', '#e3b08c', '#c98f68', '#a8714f', '#7a4e36'];
     const crowd = [];
     STANDS.forEach((s, si) => {
-        for (let i = 0; i < s.n; i += 1) {
-            const u = Math.random();
-            const v = Math.random();
-            const p = [0, 1, 2].map((k) => lerp(lerp(s.a[k], s.b[k], u), lerp(s.d[k], s.c[k], u), v));
-            const team = s.team < 0 ? (u < 0.5 ? 0 : 1) : s.team;
-            const r = Math.random();
-            crowd.push({ x: p[0], y: p[1], z: p[2] + 0.5, si, team, c: r < 0.55 ? TEAMS[team].c : r < 0.8 ? '#d9d4c7' : '#414a78', ph: rand(0, 6) });
+        const perRow = Math.round(s.n / ROWS);
+        for (let row = ROWS - 1; row >= 0; row -= 1) {
+            for (let i = 0; i < perRow; i += 1) {
+                if (Math.random() < 0.1) continue;
+                const u = (i + 0.5 + rand(-0.18, 0.18)) / perRow;
+                const v = (row + 0.5) / ROWS;
+                const p = [0, 1, 2].map((k) => lerp(lerp(s.a[k], s.b[k], u), lerp(s.d[k], s.c[k], u), v));
+                const team = s.team < 0 ? (u < 0.5 ? 0 : 1) : s.team;
+                const r = Math.random();
+                crowd.push({ x: p[0], y: p[1], z: p[2] + 0.5, si, team, c: r < 0.6 ? TEAMS[team].c : r < 0.82 ? '#d9d4c7' : '#414a78', skin: SKIN[Math.floor(Math.random() * SKIN.length)], ph: rand(0, 6) });
+            }
         }
     });
     let strips = null;
@@ -1311,13 +1318,18 @@
             if (phase === 'replay' && replay && ((si === 1 && replay.side > 0) || (si === 2 && replay.side < 0))) return;
             poly([[s.a[0], s.a[1], 0], [s.b[0], s.b[1], 0], s.b, s.a], '#0a0f24');
             poly([s.a, s.b, s.c, s.d], '#10173a');
-            for (let r = 1; r < 6; r += 1) {
-                const v = r / 6;
-                seg([0, 1, 2].map((k) => lerp(s.a[k], s.d[k], v)), [0, 1, 2].map((k) => lerp(s.b[k], s.c[k], v)), 0.12, 'rgba(160,175,255,.12)', 0.6);
+            for (let r = 1; r < ROWS; r += 1) {
+                const v = r / ROWS;
+                seg([0, 1, 2].map((k) => lerp(s.a[k], s.d[k], v)), [0, 1, 2].map((k) => lerp(s.b[k], s.c[k], v)), 0.1, 'rgba(160,175,255,.1)', 0.5);
             }
             seg(s.d, s.c, 0.5, 'rgba(255,246,220,.75)', 1.2);
         });
         const hype = crowdHype;
+        /* one path per colour keeps thousands of fans cheap to draw */
+        const bodies = new Map();
+        const heads = new Map();
+        const pathFor = (map, c) => { let path = map.get(c); if (!path) { path = new Path2D(); map.set(c, path); } return path; };
+        const flashes = [];
         crowd.forEach((q) => {
             if (phase === 'replay' && replay && ((q.si === 1 && replay.side > 0) || (q.si === 2 && replay.side < 0))) return;
             let z = q.z;
@@ -1325,10 +1337,20 @@
             const p = project(q.x, q.y, z);
             if (!p || p[0] < -4 || p[0] > W + 4 || p[1] < -4 || p[1] > H + 4) return;
             const r = clamp(p[2] * 0.42, 1.2, 9);
-            if (hype > 0.3 && Math.sin(time * 23 + q.ph * 40) > 0.992) { ctx.fillStyle = '#fff'; ctx.fillRect(p[0] - r, p[1] - r, r * 2.4, r * 2.4); return; }
-            ctx.fillStyle = q.c;
-            ctx.fillRect(p[0] - r / 2, p[1] - r / 2, r, r * 1.25);
+            if (hype > 0.3 && Math.sin(time * 23 + q.ph * 40) > 0.992) { flashes.push([p[0] - r, p[1] - r, r * 2.4]); return; }
+            const body = pathFor(bodies, q.c);
+            if (r < 3.2) { body.rect(p[0] - r / 2, p[1] - r / 2, r, r * 1.25); return; }
+            /* close enough to read as people: shoulders and a head */
+            body.rect(p[0] - r * 0.6, p[1] - r * 0.1, r * 1.2, r * 1.1);
+            const head = pathFor(heads, q.skin);
+            if (r < 5.5) { head.rect(p[0] - r * 0.32, p[1] - r * 0.76, r * 0.64, r * 0.62); return; }
+            head.moveTo(p[0] + r * 0.36, p[1] - r * 0.42);
+            head.arc(p[0], p[1] - r * 0.42, r * 0.36, 0, Math.PI * 2);
         });
+        bodies.forEach((path, c) => { ctx.fillStyle = c; ctx.fill(path); });
+        heads.forEach((path, c) => { ctx.fillStyle = c; ctx.fill(path); });
+        ctx.fillStyle = '#fff';
+        flashes.forEach(([x, y, d]) => ctx.fillRect(x, y, d, d));
     };
     const drawBoards = () => {
         if (!strips) return;
