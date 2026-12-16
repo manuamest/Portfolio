@@ -28,7 +28,7 @@
         const U = 29;
         const TOL = 16; /* cm the centre of gravity may sit off the middle */
         const PAPER = '#f1efe7';
-        const VOLT = '#d8ff3a';
+        const GOLD = '#ffc43d';
         const CORAL = '#ff5a4f';
         const SHAPES = [[2, 2], [2, 1], [1, 1], [3, 2], [2, 2], [2, 1], [3, 1]];
 
@@ -302,7 +302,7 @@
             [[shoulder, 12], [elbow, 10], [wrist, 7]].forEach(([p, r]) => {
                 ctx.fillStyle = '#05070d';
                 ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, Math.PI * 2); ctx.fill();
-                ctx.fillStyle = VOLT;
+                ctx.fillStyle = GOLD;
                 ctx.beginPath(); ctx.arc(p[0], p[1], r * 0.45, 0, Math.PI * 2); ctx.fill();
             });
             /* wrist and suction pad */
@@ -334,12 +334,12 @@
             ctx.moveTo(c[0] - 7, c[1]); ctx.lineTo(c[0] + 7, c[1]);
             ctx.moveTo(c[0], c[1] - 5); ctx.lineTo(c[0], c[1] + 5);
             ctx.stroke();
-            ctx.fillStyle = ok ? VOLT : CORAL;
+            ctx.fillStyle = ok ? GOLD : CORAL;
             ctx.strokeStyle = '#05070d';
             ctx.lineWidth = 2;
             ctx.beginPath(); ctx.arc(p[0], p[1], 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
             ctx.font = '500 13px "JetBrains Mono", monospace';
-            ctx.fillStyle = ok ? VOLT : CORAL;
+            ctx.fillStyle = ok ? GOLD : CORAL;
             ctx.textAlign = 'left';
             ctx.fillText(ok ? 'centre of gravity' : 'centre of gravity drifting', p[0] + 14, p[1] + 4);
         };
@@ -358,7 +358,7 @@
             ordered().forEach((b) => { cuboid(b.x, b.y, b.z, b.w, b.d, 1, tone(b.kg)); tape(b); });
             if (ghost) {
                 ctx.setLineDash([6, 5]);
-                ctx.strokeStyle = VOLT;
+                ctx.strokeStyle = GOLD;
                 ctx.lineWidth = 2;
                 ctx.beginPath();
                 [iso(ghost.x, ghost.y, ghost.z + 1), iso(ghost.x + ghost.w, ghost.y, ghost.z + 1), iso(ghost.x + ghost.w, ghost.y + ghost.d, ghost.z + 1), iso(ghost.x, ghost.y + ghost.d, ghost.z + 1)]

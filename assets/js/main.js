@@ -1,22 +1,9 @@
-/* Page chrome: intro, menu, reveals, counters, accordions, video and copy.
-   The three live systems live in pitch.js, pallet.js and agents.js. */
+/* Page chrome: name fitting, menu, reveals, counters, accordions, video, copy
+   and the two game dialogs. The hero backdrop lives in cosmos.js, the games in
+   factory.js and match.js, and the StackSpect toy in pallet.js. */
 {
     const root = document.documentElement;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    /* Intro: the four career forms flash by, once per session. */
-    if (root.classList.contains('evolving')) {
-        try { sessionStorage.setItem('evolved', '1'); } catch { /* ignore */ }
-        const forms = ['AI Junior Developer', 'AI & Computer Vision Developer', 'GenAI & Computer Vision Engineer', 'GenAI Developer'];
-        const label = document.getElementById('intro-form');
-        forms.forEach((name, i) => setTimeout(() => {
-            if (!label) return;
-            label.textContent = name;
-            label.classList.toggle('last', i === forms.length - 1);
-        }, i * 300));
-        setTimeout(() => root.classList.add('evolved'), 1450);
-        setTimeout(() => root.classList.remove('evolving', 'evolved'), 2200);
-    }
 
     /* Year and experience counter (start date: July 1, 2024). */
     const year = document.getElementById('year');
@@ -45,10 +32,10 @@
     };
     const fitName = () => {
         if (name) {
-            const stacked = getComputedStyle(name).whiteSpace !== 'nowrap';
-            const width = widthAt100(name, stacked ? name.querySelector('span').textContent : name.textContent, -0.055);
-            const cap = innerHeight * (stacked ? 0.15 : 0.3);
-            if (width) name.style.fontSize = `${Math.min(cap, (100 * name.parentElement.clientWidth) / width * 0.99)}px`;
+            const longest = [...name.children].reduce((w, part) => Math.max(w, widthAt100(name, part.textContent, -0.055)), 0);
+            const room = name.parentElement.clientWidth;
+            const cap = innerWidth > 960 ? innerHeight * 0.21 : innerHeight * 0.13;
+            if (longest) name.style.fontSize = `${Math.min(cap, (100 * room) / longest * 0.985)}px`;
         }
         if (giant) {
             const box = giant.parentElement;
@@ -106,7 +93,7 @@
             obs.unobserve(entry.target);
         });
     }, { threshold: 0.15, rootMargin: '0px 0px -40px' });
-    document.querySelectorAll('.reveal, .bars, .title').forEach((el) => revealObserver.observe(el));
+    document.querySelectorAll('.reveal, .title').forEach((el) => revealObserver.observe(el));
 
     /* The win cards pile up like a deck, but only when each one fits on screen. */
     const deck = document.querySelector('.deck');
@@ -139,6 +126,32 @@
             video.pause();
             box.classList.remove('playing');
         });
+    });
+
+    /* Games: each one opens in a full-screen dialog and only runs while it is open. */
+    document.querySelectorAll('[data-game]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const dialog = document.getElementById(btn.dataset.game);
+            if (!dialog?.showModal || dialog.open) return;
+            dialog.showModal();
+            dialog.dispatchEvent(new CustomEvent('game:start'));
+        });
+    });
+    document.querySelectorAll('dialog.arcade').forEach((dialog) => {
+        dialog.querySelector('[data-close]')?.addEventListener('click', () => dialog.close());
+    });
+
+    /* Top secret: the only answer is no. */
+    const secretBtn = document.getElementById('secret-btn');
+    const secretMsg = document.getElementById('secret-msg');
+    const denials = ['Access denied. Clearance level too low.', 'Still no.', 'Nice persistence. The answer is the same.', 'Ask me in person. I will also say no.'];
+    let tries = 0;
+    secretBtn?.addEventListener('click', () => {
+        const file = secretBtn.closest('.secret');
+        secretMsg.textContent = denials[Math.min(tries++, denials.length - 1)];
+        file.classList.remove('denied');
+        void file.offsetWidth;
+        file.classList.add('denied');
     });
 
     /* Copy email. */
