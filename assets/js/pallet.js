@@ -27,9 +27,9 @@
         const B = 15.5;
         const U = 29;
         const TOL = 16; /* cm the centre of gravity may sit off the middle */
-        const PAPER = '#f1efe7';
-        const GOLD = '#f1efe7';
-        const CORAL = '#ff4a2e';
+        const PAPER = '#f2f4f8';
+        const GOLD = '#f2f4f8';
+        const CORAL = '#8ea6ff';
         const SHAPES = [[2, 2], [2, 1], [1, 1], [3, 2], [2, 2], [2, 1], [3, 1]];
 
         const iso = (x, y, z = 0) => [OX + (x - y) * A, OY + (x + y) * B - z * U];
@@ -40,7 +40,7 @@
             const f = (v) => Math.round(v * k);
             return `rgb(${f(n >> 16)}, ${f((n >> 8) & 255)}, ${f(n & 255)})`;
         };
-        const tone = (kg) => (kg >= 8 ? '#8f8b82' : kg >= 4 ? '#c9c5bb' : PAPER);
+        const tone = (kg) => (kg >= 8 ? '#8a91a3' : kg >= 4 ? '#c5cad6' : PAPER);
 
         let planner = true;
         let heavyNext = false;
@@ -203,7 +203,7 @@
         };
         const cuboid = (x, y, z, w, d, h, color, alpha = 1) => {
             ctx.globalAlpha = alpha;
-            ctx.strokeStyle = 'rgba(5, 7, 13, 0.55)';
+            ctx.strokeStyle = 'rgba(7, 11, 25, 0.55)';
             ctx.lineWidth = 1;
             ctx.lineJoin = 'round';
             face([iso(x, y + d, z), iso(x + w, y + d, z), iso(x + w, y + d, z + h), iso(x, y + d, z + h)], shade(color, 0.78));
@@ -215,7 +215,7 @@
             const a = iso(b.x + b.w / 2, b.y, b.z + 1);
             const c = iso(b.x + b.w / 2, b.y + b.d, b.z + 1);
             const e = iso(b.x + b.w / 2, b.y + b.d, b.z + 0.55);
-            ctx.strokeStyle = 'rgba(5, 7, 13, 0.28)';
+            ctx.strokeStyle = 'rgba(7, 11, 25, 0.28)';
             ctx.lineWidth = 3;
             ctx.beginPath();
             ctx.moveTo(a[0], a[1]); ctx.lineTo(c[0], c[1]); ctx.lineTo(e[0], e[1]);
@@ -250,12 +250,12 @@
         const drawBelt = () => {
             const y0 = 5.1;
             const y1 = 7.5;
-            cuboid(-9, y0, 0, 9.9, y1 - y0, 0.55, '#1b1e27');
+            cuboid(-9, y0, 0, 9.9, y1 - y0, 0.55, '#1a2038');
             ctx.save();
             ctx.beginPath();
             [iso(-9, y0, 0.55), iso(0.9, y0, 0.55), iso(0.9, y1, 0.55), iso(-9, y1, 0.55)].forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
             ctx.clip();
-            ctx.strokeStyle = 'rgba(241, 239, 231, 0.16)';
+            ctx.strokeStyle = 'rgba(242, 244, 248, 0.16)';
             ctx.lineWidth = 2;
             const shift = (conveyor * 1.6) % 0.8;
             for (let x = -9 + shift; x < 0.9; x += 0.8) {
@@ -272,8 +272,8 @@
             const end = iso(grip[0], grip[1], grip[2]);
             const wrist = [end[0], end[1] - 22];
             /* pedestal */
-            ctx.fillStyle = '#1b1e27';
-            ctx.strokeStyle = 'rgba(5, 7, 13, 0.6)';
+            ctx.fillStyle = '#1a2038';
+            ctx.strokeStyle = 'rgba(7, 11, 25, 0.6)';
             ctx.beginPath();
             ctx.ellipse(base[0], base[1], 30, 14, 0, 0, Math.PI * 2);
             ctx.fill();
@@ -291,7 +291,7 @@
             const inner = Math.acos((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d));
             const elbow = [shoulder[0] + Math.cos(a - inner) * L1, shoulder[1] + Math.sin(a - inner) * L1];
             ctx.lineCap = 'round';
-            ctx.strokeStyle = 'rgba(5, 7, 13, 0.55)';
+            ctx.strokeStyle = 'rgba(7, 11, 25, 0.55)';
             ctx.lineWidth = 21;
             ctx.beginPath(); ctx.moveTo(shoulder[0], shoulder[1]); ctx.lineTo(elbow[0], elbow[1]); ctx.lineTo(wrist[0], wrist[1]); ctx.stroke();
             ctx.strokeStyle = PAPER;
@@ -300,16 +300,16 @@
             ctx.lineWidth = 13;
             ctx.beginPath(); ctx.moveTo(elbow[0], elbow[1]); ctx.lineTo(wrist[0], wrist[1]); ctx.stroke();
             [[shoulder, 12], [elbow, 10], [wrist, 7]].forEach(([p, r]) => {
-                ctx.fillStyle = '#05070d';
+                ctx.fillStyle = '#070b19';
                 ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, Math.PI * 2); ctx.fill();
                 ctx.fillStyle = GOLD;
                 ctx.beginPath(); ctx.arc(p[0], p[1], r * 0.45, 0, Math.PI * 2); ctx.fill();
             });
             /* wrist and suction pad */
-            ctx.strokeStyle = '#05070d';
+            ctx.strokeStyle = '#070b19';
             ctx.lineWidth = 6;
             ctx.beginPath(); ctx.moveTo(wrist[0], wrist[1]); ctx.lineTo(end[0], end[1] - 4); ctx.stroke();
-            ctx.fillStyle = '#05070d';
+            ctx.fillStyle = '#070b19';
             ctx.beginPath();
             ctx.ellipse(end[0], end[1] - 3, 14, 6, 0, 0, Math.PI * 2);
             ctx.fill();
@@ -323,7 +323,7 @@
             const p = iso(cogShown.x, cogShown.y, top);
             const floor = iso(cogShown.x, cogShown.y, Math.max(...heights.flat()));
             ctx.lineWidth = 1.5;
-            ctx.strokeStyle = 'rgba(241, 239, 231, 0.6)';
+            ctx.strokeStyle = 'rgba(242, 244, 248, 0.6)';
             ctx.setLineDash([5, 5]);
             ctx.beginPath();
             ctx.ellipse(c[0], c[1], (TOL / CELL) * A * 1.42, (TOL / CELL) * B * 1.42, 0, 0, Math.PI * 2);
@@ -335,7 +335,7 @@
             ctx.moveTo(c[0], c[1] - 5); ctx.lineTo(c[0], c[1] + 5);
             ctx.stroke();
             ctx.fillStyle = ok ? GOLD : CORAL;
-            ctx.strokeStyle = '#05070d';
+            ctx.strokeStyle = '#070b19';
             ctx.lineWidth = 2;
             ctx.beginPath(); ctx.arc(p[0], p[1], 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
             ctx.font = '500 13px "JetBrains Mono", monospace';

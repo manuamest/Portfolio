@@ -6,7 +6,8 @@
     <title>José Manuel Amestoy | Computer Vision &amp; GenAI Engineer</title>
     <meta name="claude:search" content="Personal portfolio of an AI engineer. The first screen is a cut-out portrait in front of an orbital sunrise, the lit rim of a dark planet, with a very large name and a one-line claim. Experience has one playable game per company: an incremental game where a pipeline automates itself and blooms into a spiral of flows, and a football match filmed by an automatic camera. Also hackathon wins, projects, a top secret dossier and contact. Black, off-white and a single flame red-orange accent.">
     <meta name="description" content="José Manuel Amestoy is an AI engineer: GenAI Developer at DEUS and three-time hackathon winner. He builds systems that see, reason and build themselves.">
-    <meta name="theme-color" content="#05070d">
+    <meta name="theme-color" content="#070b19" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)">
     <meta property="og:type" content="website">
     <meta property="og:title" content="José Manuel Amestoy | Computer Vision &amp; GenAI Engineer">
     <meta property="og:description" content="GenAI Developer at DEUS. 3× hackathon winner. Production computer vision and GenAI systems.">
@@ -18,7 +19,14 @@
     <link rel="preload" href="assets/img/profile-cutout.webp" as="image" type="image/webp">
     <link rel="stylesheet" href="assets/css/styles.css">
     <link rel="icon" type="image/png" href="assets/img/favicon.png">
-    <script>document.documentElement.classList.add('js');</script>
+    <script>
+        (function () {
+            var root = document.documentElement, t = null;
+            root.classList.add('js');
+            try { t = localStorage.getItem('theme'); } catch (e) {}
+            if (t === 'light' || t === 'dark') root.dataset.theme = t;
+        })();
+    </script>
     <script type="application/ld+json">
     {
         "@context": "https://schema.org",
@@ -42,6 +50,8 @@
         <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.9 1.2 1.9 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.3-3.1-.2-.4-.6-1.6.1-3.2 0 0 1-.3 3.4 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.7 1.6.3 2.8.1 3.2.8.8 1.3 1.9 1.3 3.1 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3"/></symbol>
         <symbol id="i-linkedin" viewBox="0 0 24 24"><path fill="currentColor" d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></symbol>
         <symbol id="i-copy" viewBox="0 0 24 24"><path d="M9 9h11v11H9zM5 15H4V4h11v1" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+        <symbol id="i-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g></symbol>
+        <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a8.6 8.6 0 1 0 11.1 11.1z" fill="currentColor"/></symbol>
         <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></symbol>
         <symbol id="i-spiral" viewBox="0 0 24 24"><path d="M12.6 12.0L12.7 12.1L12.8 12.3L12.8 12.5L12.8 12.7L12.7 12.9L12.6 13.1L12.4 13.3L12.2 13.4L11.9 13.6L11.6 13.6L11.3 13.6L10.9 13.5L10.6 13.4L10.3 13.2L10.0 12.9L9.8 12.5L9.6 12.1L9.5 11.7L9.5 11.2L9.6 10.7L9.8 10.2L10.1 9.8L10.4 9.4L10.9 9.0L11.4 8.8L12.0 8.6L12.7 8.6L13.3 8.7L13.9 8.9L14.5 9.2L15.1 9.6L15.6 10.2L15.9 10.8L16.2 11.5L16.3 12.3L16.3 13.1L16.1 13.9L15.8 14.7L15.3 15.4L14.7 16.0L14.0 16.6L13.2 16.9L12.3 17.2L11.3 17.2L10.3 17.1L9.4 16.8L8.5 16.4L7.7 15.7L7.0 14.9L6.4 14.0L6.0 13.0L5.9 11.9L5.9 10.8L6.1 9.7L6.5 8.6L7.1 7.6L8.0 6.7L8.9 5.9L10.1 5.4L11.3 5.0L12.5 4.9L13.8 5.0L15.1 5.4L16.3 6.0L17.4 6.8L18.4 7.8L19.1 8.9L19.7 10.3L20.0 11.7L20.0 13.1L19.8 14.6L19.3 16.0L18.5 17.3L17.5 18.5L16.3 19.4L14.9 20.2L13.4 20.7L11.8 20.9L10.2 20.8L8.6 20.5L7.0 19.8L5.6 18.9L4.4 17.7L3.4 16.3L2.7 14.7L2.3 13.0L2.2 11.2L2.4 9.4L2.9 7.6L3.7 6.0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     </svg>
@@ -56,6 +66,7 @@
             <a href="#projects">Projects</a>
             <a href="#contact">Contact</a>
         </nav>
+        <button class="theme" id="theme" type="button" aria-label="Switch to light mode"><svg class="t-sun" aria-hidden="true"><use href="#i-sun"/></svg><svg class="t-moon" aria-hidden="true"><use href="#i-moon"/></svg></button>
         <a class="btn btn-sm" href="#contact">Let’s talk</a>
         <button class="menu" type="button" aria-controls="nav" aria-expanded="false" aria-label="Open menu"><span></span><span></span></button>
     </header>

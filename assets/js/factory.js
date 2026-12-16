@@ -23,8 +23,8 @@
         stats: box.querySelector('.f-stats'), dock: box.querySelector('.f-dock'), aside: box.querySelector('.f-shop'),
     };
 
-    const PAPER = '#f1efe7';
-    const ACC = '#ff4a2e';
+    const PAPER = '#f2f4f8';
+    const ACC = '#8ea6ff';
     const STEPS = ['Spec', 'Code', 'Test', 'Ship'];
     const VERB = ['Write the spec', 'Write the code', 'Run the tests', 'Ship it'];
     const NX = [-3, -1, 1, 3];
@@ -39,9 +39,9 @@
         c.width = c.height = 32;
         const g = c.getContext('2d');
         const grad = g.createRadialGradient(16, 16, 0, 16, 16, 16);
-        grad.addColorStop(0, 'rgba(255,236,226,1)');
-        grad.addColorStop(0.2, 'rgba(255,110,80,.9)');
-        grad.addColorStop(1, 'rgba(255,74,46,0)');
+        grad.addColorStop(0, 'rgba(240,245,255,1)');
+        grad.addColorStop(0.2, 'rgba(120,150,255,.9)');
+        grad.addColorStop(1, 'rgba(80,110,255,0)');
         g.fillStyle = grad;
         g.fillRect(0, 0, 32, 32);
         return c;
@@ -429,10 +429,10 @@
         const x = sx(wx);
         const y = sy(wy);
         rr(x - (w * k) / 2, y - (h * k) / 2, w * k, h * k, 0.22 * k);
-        ctx.fillStyle = '#0b0e18';
+        ctx.fillStyle = '#0b1024';
         ctx.fill();
         ctx.lineWidth = Math.max(1, 0.04 * k);
-        ctx.strokeStyle = 'rgba(241,239,231,.7)';
+        ctx.strokeStyle = 'rgba(242,244,248,.7)';
         ctx.stroke();
         const px = clamp(0.24 * k, 7, 18);
         if (k > 9) lines.forEach((t, i) => label(t, x, y + (i - (lines.length - 1) / 2) * px * 1.15, px, PAPER));
@@ -444,7 +444,7 @@
         const y2 = sy(by);
         const mx = (x1 + x2) / 2;
         ctx.lineWidth = Math.max(1, 0.035 * k);
-        ctx.strokeStyle = `rgba(241,239,231,${alpha})`;
+        ctx.strokeStyle = `rgba(242,244,248,${alpha})`;
         ctx.setLineDash([0.14 * k, 0.12 * k]);
         ctx.lineDashOffset = reduced ? 0 : -time * k * 0.8;
         ctx.beginPath();
@@ -464,13 +464,13 @@
         const lw = Math.max(1, 0.04 * k);
         if (k < 16) {
             for (let s = 0; s < 4; s++) {
-                ctx.fillStyle = crashed ? ACC : s < at ? 'rgba(241,239,231,.75)' : s === at ? ACC : 'rgba(241,239,231,.22)';
+                ctx.fillStyle = crashed ? ACC : s < at ? 'rgba(242,244,248,.75)' : s === at ? ACC : 'rgba(242,244,248,.22)';
                 ctx.fillRect(sx(NX[s]) - nw / 2, sy(y) - Math.max(1, nh / 4), nw, Math.max(2, nh / 2));
             }
             return;
         }
         for (let s = 0; s < 3; s++) {
-            ctx.strokeStyle = S.up.flow ? 'rgba(241,239,231,.55)' : 'rgba(241,239,231,.18)';
+            ctx.strokeStyle = S.up.flow ? 'rgba(242,244,248,.55)' : 'rgba(242,244,248,.18)';
             ctx.lineWidth = lw;
             ctx.beginPath();
             ctx.moveTo(sx(NX[s]) + nw / 2, sy(y));
@@ -479,7 +479,7 @@
             if (S.up.check) {
                 const d = 0.1 * k;
                 const mx = (sx(NX[s]) + sx(NX[s + 1])) / 2;
-                ctx.fillStyle = j && j.pos >= s + 1 ? PAPER : '#0b0e18';
+                ctx.fillStyle = j && j.pos >= s + 1 ? PAPER : '#0b1024';
                 ctx.beginPath();
                 ctx.moveTo(mx, sy(y) - d);
                 ctx.lineTo(mx + d, sy(y));
@@ -497,7 +497,7 @@
             const waiting = j && !j.go && at === s && !l.down;
             const active = j && j.go && at === s && !crashed;
             rr(x, top, nw, nh, 0.2 * k);
-            ctx.fillStyle = j && at > s ? '#1a1d27' : '#0b0e18';
+            ctx.fillStyle = j && at > s ? '#18203d' : '#0b1024';
             ctx.fill();
             if (active) {
                 ctx.save();
@@ -508,19 +508,19 @@
                 rr(x, top, nw, nh, 0.2 * k);
             }
             ctx.lineWidth = lw;
-            ctx.strokeStyle = crashed && at === s ? ACC : waiting ? ACC : active || (j && at > s) ? 'rgba(241,239,231,.85)' : 'rgba(241,239,231,.32)';
+            ctx.strokeStyle = crashed && at === s ? ACC : waiting ? ACC : active || (j && at > s) ? 'rgba(242,244,248,.85)' : 'rgba(242,244,248,.32)';
             ctx.stroke();
             if (waiting && !reduced) {
                 const g = (0.08 + 0.06 * Math.sin(time * 6)) * k;
                 rr(x - g, top - g, nw + 2 * g, nh + 2 * g, 0.2 * k + g);
-                ctx.strokeStyle = 'rgba(255,74,46,.6)';
+                ctx.strokeStyle = 'rgba(110,140,255,.6)';
                 ctx.stroke();
             }
             label(STEPS[s], sx(NX[s]), sy(y), clamp(0.3 * k, 8, 22), PAPER);
             const auto = !manual(s);
-            if (!S.up.orch && k > 30) label(auto ? 'auto' : 'you', sx(NX[s]), sy(y) + nh / 2 + 0.26 * k, clamp(0.17 * k, 8, 13), auto ? 'rgba(241,239,231,.55)' : ACC, 500, MONO);
+            if (!S.up.orch && k > 30) label(auto ? 'auto' : 'you', sx(NX[s]), sy(y) + nh / 2 + 0.26 * k, clamp(0.17 * k, 8, 13), auto ? 'rgba(242,244,248,.55)' : ACC, 500, MONO);
         }
-        if (S.lanes.length > 1 && k > 22) label(`agent ${i + 1}`, sx(NX[3]) + nw / 2 + 0.22 * k, sy(y), clamp(0.16 * k, 8, 12), 'rgba(241,239,231,.5)', 500, MONO, 'left');
+        if (S.lanes.length > 1 && k > 22) label(`agent ${i + 1}`, sx(NX[3]) + nw / 2 + 0.22 * k, sy(y), clamp(0.16 * k, 8, 12), 'rgba(242,244,248,.5)', 500, MONO, 'left');
         if (l.down || l.crash > 0 || l.noteT > 0) {
             const msg = l.down ? 'agent down · click to reboot' : l.crash > 0 ? 'agent down · checkpoint saved' : l.note;
             ctx.globalAlpha = l.down || l.crash > 0 ? 1 : clamp(l.noteT, 0, 1);
@@ -532,7 +532,7 @@
     const draw = () => {
         const k = scale();
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.fillStyle = '#05070d';
+        ctx.fillStyle = '#070b19';
         ctx.fillRect(0, 0, W, H);
         for (const d of dust) {
             ctx.globalAlpha = d[3];
@@ -548,19 +548,19 @@
             const cy = sy(0);
             const grow = clamp(S.gen.length / 120, 0, 1);
             const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(40, 13 * k));
-            glow.addColorStop(0, `rgba(255,74,46,${0.18 + 0.22 * grow + 0.2 * S.coreFlash})`);
-            glow.addColorStop(1, 'rgba(255,74,46,0)');
+            glow.addColorStop(0, `rgba(110,140,255,${0.18 + 0.22 * grow + 0.2 * S.coreFlash})`);
+            glow.addColorStop(1, 'rgba(80,110,255,0)');
             ctx.fillStyle = glow;
             ctx.fillRect(cx - 13 * k, cy - 13 * k, 26 * k, 26 * k);
 
             const bus = clamp((time - S.bloomAt) / 0.9, 0, 1);
             ctx.lineWidth = Math.max(1, 0.07 * k);
-            ctx.strokeStyle = `rgba(241,239,231,${0.35 + 0.4 * S.coreFlash})`;
+            ctx.strokeStyle = `rgba(242,244,248,${0.35 + 0.4 * S.coreFlash})`;
             ctx.beginPath();
             ctx.arc(cx, cy, BUS * k, -Math.PI, -Math.PI + bus * 6.2832);
             ctx.stroke();
             ctx.lineWidth = Math.max(0.6, 0.05 * k);
-            ctx.strokeStyle = 'rgba(241,239,231,.22)';
+            ctx.strokeStyle = 'rgba(242,244,248,.22)';
             ctx.beginPath();
             for (const g of S.gen) {
                 const [gx, gy] = genPos(g);
@@ -579,12 +579,12 @@
                 const x = sx(gx);
                 const y = sy(gy);
                 const r = rad * age;
-                ctx.fillStyle = g.flash ? `rgba(255,74,46,${0.25 + 0.75 * g.flash})` : '#0b0e18';
+                ctx.fillStyle = g.flash ? `rgba(110,140,255,${0.25 + 0.75 * g.flash})` : '#0b1024';
                 ctx.beginPath();
                 ctx.arc(x, y, r * (1 + 0.25 * (g.flash || 0)), 0, 6.2832);
                 ctx.fill();
                 ctx.lineWidth = Math.max(0.8, 0.05 * k);
-                ctx.strokeStyle = 'rgba(241,239,231,.45)';
+                ctx.strokeStyle = 'rgba(242,244,248,.45)';
                 ctx.stroke();
                 if (r > 2.5) {
                     ctx.strokeStyle = ACC;
@@ -610,7 +610,7 @@
             const life = r.big ? 1.6 : 0.7;
             const p = r.t / life;
             const [rx, ry] = r.gen ? genPos(r) : [r.x, r.y];
-            ctx.strokeStyle = `rgba(255,74,46,${(1 - p) * (r.big ? 0.9 : 0.7)})`;
+            ctx.strokeStyle = `rgba(110,140,255,${(1 - p) * (r.big ? 0.9 : 0.7)})`;
             ctx.lineWidth = r.big ? 3 : 1.5;
             ctx.beginPath();
             ctx.arc(sx(rx), sy(ry), r.big ? p * Math.max(W, H) * 0.7 : (0.4 + p * 1.6) * k, 0, 6.2832);

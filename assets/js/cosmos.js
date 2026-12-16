@@ -1,6 +1,7 @@
 /* Hero backdrop: an orbital sunrise. A quiet starfield and the curve of a
-   dark planet whose rim catches the light just behind the portrait, as if
-   the picture was taken from orbit. The light rises once on load and then
+   navy planet whose atmosphere catches the light just behind the portrait,
+   as if the picture was taken from orbit. It has a night palette and a day
+   palette, picked from the page theme. The light rises once on load and then
    barely breathes. It runs only while the hero is on screen and the tab is
    visible, draws one still frame under reduced motion, and never follows
    the cursor. */
@@ -25,6 +26,18 @@
     let visible = true;
     let t0 = performance.now();
     const planet = { x: 0, y: 0, r: 1, sun: 0 };
+    /* rgb triplets: glow is the atmosphere, hot the brightest light */
+    const PALETTES = {
+        dark: { star: '#e6ebff', starA: 1, glow: '110,140,255', hot: '235,241,255', near: '34,56,140', mid: '#0a1130', far: '#05070f', haze: 0.55, add: true },
+        light: { star: '#1e3a8a', starA: 0.55, glow: '72,104,214', hot: '255,255,255', near: '64,96,200', mid: '#15245c', far: '#0c1533', haze: 0.32, add: false },
+        /* on phones the text sits on the planet, so by day it is a pale disc with a navy rim */
+        lightSoft: { star: '#1e3a8a', starA: 0.55, glow: '72,104,214', hot: '30,58,138', near: '196,208,236', mid: '#e3e8f3', far: '#eceff6', haze: 0.22, add: false },
+    };
+    const theme = () => {
+        const t = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+        return PALETTES[t] || PALETTES.dark;
+    };
+    let Q = theme();
 
     const place = () => {
         const box = canvas.getBoundingClientRect();
@@ -46,6 +59,7 @@
     };
 
     const draw = (time) => {
+        const P = Q === PALETTES.light && W <= 960 ? PALETTES.lightSoft : Q;
         const t = reduced ? 99 : (time - t0) / 1000;
         const rise = reduced ? 1 : 1 - (1 - Math.min(1, t / 2.6)) ** 3;
         const breathe = reduced ? 1 : 1 + 0.05 * Math.sin(t * 0.7);
@@ -58,8 +72,8 @@
 
         for (const s of stars) {
             const fade = Math.min(1, Math.hypot(s.x * W - sx, s.y * H - sy) / (W * 0.35));
-            ctx.globalAlpha = s.a * fade * (s.tw && !reduced ? 0.55 + 0.45 * Math.sin(t * 0.9 + s.p) : 1);
-            ctx.fillStyle = '#f1efe7';
+            ctx.globalAlpha = P.starA * s.a * fade * (s.tw && !reduced ? 0.55 + 0.45 * Math.sin(t * 0.9 + s.p) : 1);
+            ctx.fillStyle = P.star;
             ctx.fillRect(s.x * W, s.y * H, s.s, s.s);
         }
         ctx.globalAlpha = 1;
@@ -71,23 +85,23 @@
         ctx.arc(planet.x, planet.y, planet.r, 0, Math.PI * 2, true);
         ctx.clip('evenodd');
         const haze = ctx.createRadialGradient(sx, sy, 0, sx, sy, W * 0.62);
-        haze.addColorStop(0, `rgba(255,120,80,${0.55 * lit})`);
-        haze.addColorStop(0.18, `rgba(255,74,46,${0.22 * lit})`);
-        haze.addColorStop(0.55, `rgba(255,74,46,${0.05 * lit})`);
-        haze.addColorStop(1, 'rgba(255,74,46,0)');
+        haze.addColorStop(0, `rgba(${P.glow},${P.haze * lit})`);
+        haze.addColorStop(0.18, `rgba(${P.glow},${0.4 * P.haze * lit})`);
+        haze.addColorStop(0.55, `rgba(${P.glow},${0.09 * P.haze * lit})`);
+        haze.addColorStop(1, `rgba(${P.glow},0)`);
         ctx.fillStyle = haze;
         ctx.fillRect(0, 0, W, H);
         ctx.restore();
 
-        /* The planet's night side, a touch warmer near the rim */
+        /* The planet's night side, a touch lighter near the rim */
         ctx.save();
         ctx.beginPath();
         ctx.arc(planet.x, planet.y, planet.r, 0, Math.PI * 2);
         ctx.clip();
         const body = ctx.createRadialGradient(sx, sy, 0, sx, sy, planet.r * 0.5);
-        body.addColorStop(0, `rgba(60,22,16,${0.9 * lit})`);
-        body.addColorStop(0.12, 'rgba(14,9,10,1)');
-        body.addColorStop(1, '#040509');
+        body.addColorStop(0, `rgba(${P.near},${0.9 * lit})`);
+        body.addColorStop(0.12, P.mid);
+        body.addColorStop(1, P.far);
         ctx.fillStyle = body;
         ctx.fillRect(0, 0, W, H);
         ctx.restore();
@@ -96,9 +110,9 @@
         const span = 0.9;
         for (const [width, alpha] of [[14, 0.08], [6, 0.22], [2.2, 0.9]]) {
             const rim = ctx.createRadialGradient(sx, sy, 0, sx, sy, W * 0.55);
-            rim.addColorStop(0, `rgba(255,236,224,${alpha * lit})`);
-            rim.addColorStop(0.25, `rgba(255,96,64,${alpha * 0.8 * lit})`);
-            rim.addColorStop(1, 'rgba(255,74,46,0)');
+            rim.addColorStop(0, `rgba(${P.hot},${alpha * lit})`);
+            rim.addColorStop(0.25, `rgba(${P.glow},${alpha * 0.8 * lit})`);
+            rim.addColorStop(1, `rgba(${P.glow},0)`);
             ctx.strokeStyle = rim;
             ctx.lineWidth = width;
             ctx.beginPath();
@@ -107,11 +121,11 @@
         }
 
         /* The point where the light breaks over the edge */
-        ctx.globalCompositeOperation = 'lighter';
+        if (P.add) ctx.globalCompositeOperation = 'lighter';
         const core = ctx.createRadialGradient(sx, sy, 0, sx, sy, 90);
-        core.addColorStop(0, `rgba(255,240,230,${0.8 * lit})`);
-        core.addColorStop(0.3, `rgba(255,110,80,${0.35 * lit})`);
-        core.addColorStop(1, 'rgba(255,74,46,0)');
+        core.addColorStop(0, `rgba(${P.hot},${0.8 * lit})`);
+        core.addColorStop(0.3, `rgba(${P.glow},${0.35 * lit})`);
+        core.addColorStop(1, `rgba(${P.glow},0)`);
         ctx.fillStyle = core;
         ctx.fillRect(sx - 90, sy - 90, 180, 180);
         ctx.globalCompositeOperation = 'source-over';
@@ -132,6 +146,7 @@
     new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }).observe(canvas);
     document.addEventListener('visibilitychange', sync);
     addEventListener('resize', () => { place(); if (reduced || !raf) draw(performance.now()); });
+    document.addEventListener('themechange', () => { Q = theme(); if (reduced || !raf) draw(performance.now()); });
     addEventListener('load', () => { place(); if (reduced) draw(0); });
     if (reduced) draw(0);
 })();

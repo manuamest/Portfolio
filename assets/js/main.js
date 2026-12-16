@@ -5,6 +5,25 @@
     const root = document.documentElement;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+    /* Light or dark: follows the system until the visitor picks one, then
+       remembers it. cosmos.js listens for themechange to redraw. */
+    const themeBtn = document.getElementById('theme');
+    const systemLight = matchMedia('(prefers-color-scheme: light)');
+    const currentTheme = () => root.dataset.theme || (systemLight.matches ? 'light' : 'dark');
+    const syncTheme = () => {
+        const t = currentTheme();
+        themeBtn?.setAttribute('aria-label', t === 'light' ? 'Switch to dark mode' : 'Switch to light mode');
+        document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', t === 'light' ? '#f4f6fa' : '#070b19'));
+        document.dispatchEvent(new CustomEvent('themechange', { detail: t }));
+    };
+    themeBtn?.addEventListener('click', () => {
+        root.dataset.theme = currentTheme() === 'light' ? 'dark' : 'light';
+        try { localStorage.setItem('theme', root.dataset.theme); } catch (e) { /* private mode */ }
+        syncTheme();
+    });
+    systemLight.addEventListener('change', () => { if (!root.dataset.theme) syncTheme(); });
+    syncTheme();
+
     /* Year and experience counter (start date: July 1, 2024). */
     const year = document.getElementById('year');
     if (year) year.textContent = String(new Date().getFullYear());
