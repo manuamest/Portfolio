@@ -12,6 +12,8 @@
     const ctx = canvas.getContext('2d');
     const $ = (id) => document.getElementById(id);
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    /* A short buzz on phones that have one, after the player has touched the page. */
+    const buzz = (pattern) => { if (!reduced && navigator.userActivation?.hasBeenActive) navigator.vibrate?.(pattern); };
 
     const HL = 52.5;
     const HW = 34;
@@ -608,6 +610,7 @@
         const card = Math.random() < 0.3;
         if (card) { ref.card = 3.2; ref.cardFor = by; }
         say(card ? `Yellow card · ${label(by)} brings down ${label(victim)}` : `Foul · ${label(by)} on ${label(victim)}`);
+        buzz(25);
         sfx.whistle();
         sfx.roar(0.14, 1.8);
         startDead('freekick', victim.team, clamp(victim.x, -HL + 2, HL - 2), clamp(victim.y, -HW + 2, HW - 2));
@@ -638,6 +641,7 @@
         say(`GOAL · ${label(scorer)} · ${TEAMS[0].short} ${score[0]}–${score[1]} ${TEAMS[1].short}`);
         sfx.roar(0.38, 6);
         sfx.whistle(true);
+        buzz([60, 50, 60, 50, 140]);
         confetti(team);
         players.forEach((p) => {
             if (p === scorer) { p.state = 'celebrate'; p.st = 0; } else if (p.team === team) p.state = p.gk ? 'cheer' : 'run';

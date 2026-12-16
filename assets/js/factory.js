@@ -16,6 +16,8 @@
     const $ = (id) => document.getElementById(id);
     const box = canvas.parentElement;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    /* A short buzz on phones that have one, after the player has touched the page. */
+    const buzz = (pattern) => { if (!reduced && navigator.userActivation?.hasBeenActive) navigator.vibrate?.(pattern); };
     const ui = {
         credits: $('f-credits'), users: $('f-rate'), shipped: $('f-shipped'), self: $('f-self'),
         shop: $('f-shop'), act: $('f-act'), say: $('f-say'), banner: $('f-banner'), restart: $('f-restart'),
@@ -169,13 +171,14 @@
             if (f.bug) {
                 S.escT = 7;
                 S.users = Math.max(0, S.users - 5);
+                if (!S.self) buzz([40, 50, 40]);
                 if (!S.self) banner('Bug in production', `${f.name} broke for your users. A fix goes to the top of the inbox.`, 2.4);
                 S.inbox.unshift(makeFeature(b));
             }
             f.block = b;
         }
         S.flying.push(f);
-        if (S.shipped === 1) banner('First feature shipped', 'Your app exists, and three people already use it.', 2.6);
+        if (S.shipped === 1) { banner('First feature shipped', 'Your app exists, and three people already use it.', 2.6); buzz([18, 60, 28]); }
         if (S.blocks.length === 10 && !S.genesis) banner('MVP', `Ten features and ${S.users} users. Now it has to scale.`, 2.2);
     }
     const work = (n) => {
@@ -253,6 +256,7 @@
         S.shake = reduced ? 0 : 0.35;
         ring(USERS[0], USERS[1], true);
         banner('Genesis core online', 'It invents its own features now, worth double.', 2.4);
+        buzz([20, 40, 60]);
     }
     function pointAtItself() {
         S.self = true;
@@ -320,6 +324,7 @@
         S.shake = reduced ? 0 : 0.5;
         ring(...centre(), true);
         banner('It copies itself', 'Every new pipeline wires itself to the ones before it.', 2.6);
+        buzz([30, 40, 30, 40, 90]);
     }
     const spawn = () => {
         const { spread, hole } = spiral();
