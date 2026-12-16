@@ -1,0 +1,1129 @@
+/* "The app that builds itself": a small game about the kind of system I work
+   on at DEUS, played from zero. Users ask for features. You place the steps
+   of a pipeline (spec, code, test, ship) and do them by hand, then replace
+   yourself with bots, add a conductor for the inbox, a loom to run steps in
+   parallel and, at last, a genesis core that invents features by itself.
+   Point it at itself and it finishes its own pipeline, then copies of it
+   spread in a spiral. Every shipped feature becomes a block of the app on
+   the right. The names are invented for the game, not the product's. A toy
+   drawn on a 2D canvas; the loop only runs while the dialog is open. */
+(() => {
+    'use strict';
+    const dialog = document.getElementById('game-deus');
+    const canvas = document.getElementById('factory');
+    if (!dialog || !canvas) return;
+    const ctx = canvas.getContext('2d');
+    const $ = (id) => document.getElementById(id);
+    const box = canvas.parentElement;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    /* A short buzz on phones that have one, after the player has touched the page. */
+    const buzz = (pattern) => { if (!reduced && navigator.userActivation?.hasBeenActive) navigator.vibrate?.(pattern); };
+    const ui = {
+        credits: $('f-credits'), users: $('f-rate'), shipped: $('f-shipped'), self: $('f-self'),
+        shop: $('f-shop'), act: $('f-act'), say: $('f-say'), banner: $('f-banner'), restart: $('f-restart'),
+        stats: box.querySelector('.f-stats'), dock: box.querySelector('.f-dock'), aside: box.querySelector('.f-shop'),
+    };
+
+    const PAPER = '#f2f4f8';
+    const ACC = '#8ea6ff';
+    const NODE = '#0b1024';
+    const NODE2 = '#16204a';
+    const MONO = '"JetBrains Mono", ui-monospace, monospace';
+    const STAGES = [
+        { name: 'Spec', verb: 'Write the spec', bot: 'Spec writer', cost: 25,
+            desc: 'A model that turns each request into a spec. Replaces you at Spec.', faster: 'Writes specs faster.' },
+        { name: 'Code', verb: 'Write the code', bot: 'Ghostwriter', cost: 40,
+            desc: 'Writes the code by itself. Now and then it writes a bug. Replaces you at Code.', faster: 'Faster, and writes fewer bugs.' },
+        { name: 'Test', verb: 'Run the tests', bot: 'Test bot', cost: 35,
+            desc: 'Tests every feature and sends bugs back to Code. Replaces you at Test.', faster: 'Faster, and lets fewer bugs slip through.' },
+        { name: 'Ship', verb: 'Ship it', bot: 'Release train', cost: 30,
+            desc: 'Deploys every feature that passes, day and night. Replaces you at Ship.', faster: 'Ships faster.' },
+    ];
+    const COLX = [2.7, 4.9, 7.1, 9.3];
+    const ROWY = [0, -1.5, 1.5];
+    const NW = 1.62;
+    const NH = 1;
+    const USERS = [-2.2, 0];
+    const INBOX = [0, 0];
+    const COND = [1.12, 0];
+    const LOOM = [6, 2.55];
+    const NAMES = ['Log-in', 'Profile', 'Search', 'Dark mode', 'Settings', 'Notifications', 'Export to CSV', 'Dashboard', 'Chat',
+        'Payments', 'Onboarding', 'Comments', 'File upload', 'Calendar', 'Map view', 'Reports', 'Roles', 'Audit log', 'API keys',
+        'Webhooks', 'Analytics', 'Favourites', 'Sharing', 'Offline mode', 'Translations', 'Invoices', 'Tags', 'Filters', 'Feed', 'Invites'];
+    const KINDS = ['form', 'list', 'chart', 'media', 'bar', 'toggle'];
+    const MAX = 200;
+    const GOLDEN = 2.39996;
+    const SPARK = (() => {
+        const c = document.createElement('canvas');
+        c.width = c.height = 32;
+        const g = c.getContext('2d');
+        const grad = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+        grad.addColorStop(0, 'rgba(240,245,255,1)');
+        grad.addColorStop(0.2, 'rgba(120,150,255,.9)');
+        grad.addColorStop(1, 'rgba(80,110,255,0)');
+        g.fillStyle = grad;
+        g.fillRect(0, 0, 32, 32);
+        return c;
+    })();
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const fmt = (n) => {
+        if (n < 1000) return String(Math.floor(n));
+        const units = ['K', 'M', 'B', 'T'];
+        let i = -1;
+        while (n >= 1000 && i < units.length - 1) { n /= 1000; i++; }
+        return `${n < 10 ? n.toFixed(2) : n < 100 ? n.toFixed(1) : Math.floor(n)}${units[i]}`;
+    };
+    let seed = 11;
+    const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+    const dust = Array.from({ length: 220 }, () => [rnd(), rnd(), rnd() < 0.08 ? 1.6 : 0.9, 0.12 + rnd() * 0.3]);
+
+    let S = null;
+    let W = 1;
+    let H = 1;
+    let dpr = 1;
+    let raf = 0;
+    let last = 0;
+    let time = 0;
+    let uiClock = 0;
+    let portrait = false;
+    let hits = [];
+    let region = { x0: 0, y0: 0, x1: 1, y1: 1 };
+    const view = { x: 0, y: 0, w: 10, h: 4 };
+
+    const fresh = () => ({
+        credits: 0, earned: 0, freeEarned: 0, shipped: 0, clicks: 0, users: 0,
+        nodes: STAGES.map(() => [null, null, null]), lvl: [1, 1, 1, 1], extra: 0,
+        cond: false, loom: false, genesis: false, self: false,
+        inbox: [], q: [[], [], [], []], flying: [], blocks: [], names: [...NAMES],
+        arrive: 0, condClock: 0, nextId: 1, lostT: 0, escT: 0, shipT: 0,
+        gen: [], packets: [], floaters: [], rings: [], sparks: [],
+        bloomAt: -1, finale: false, spin: 0, shake: 0, coreFlash: 0, autoClock: 0, toast: '', toastT: 0, said: '',
+    });
+
+    /* Geometry: the app sits right of the board, or under it on tall screens */
+    const app = () => (portrait ? { x: 3.55, y: 4.35, w: 12.6, h: 2.5 } : { x: 12.7, y: 0, w: 3.3, h: 4.7 });
+    const bounds = () => (portrait ? [-3.3, -2.4, 10.4, 5.8] : [-3.3, -2.9, 14.6, 2.9]);
+    const centre = () => { const [a, b, c, d] = bounds(); return [(a + c) / 2, (b + d) / 2]; };
+    const nodeAt = (s, r) => [COLX[s], ROWY[r]];
+    const gapX = (s) => COLX[s] - NW / 2 - (s ? 0.29 : 0.24);
+
+    /* Features: requests that travel through the pipeline */
+    const pickName = () => {
+        if (!S.names.length) S.names = [...NAMES];
+        return S.names.splice(Math.floor(Math.random() * S.names.length), 1)[0];
+    };
+    const makeFeature = (hot) => {
+        const first = !S.shipped && !S.inbox.length && !hot;
+        const name = hot ? `Fix ${hot.name}` : first ? 'Sign-up page' : S.genesis ? `${pickName()} ${['2.0', 'Pro', 'Live', 'Auto'][Math.floor(Math.random() * 4)]}` : pickName();
+        const f = { id: S.nextId++, name, size: hot || first ? 1 : 1 + Math.floor(Math.random() * 3), bug: false, hot: hot || null,
+            kind: KINDS[Math.floor(Math.random() * KINDS.length)], prog: 0, touched: false, x: USERS[0], y: USERS[1] };
+        if (hot) { const p = blockPos(hot); f.x = p[0]; f.y = p[1]; }
+        return f;
+    };
+    const capacity = () => (S.genesis ? 10 : 6);
+    const arriveEvery = () => (S.genesis ? 0.4 : clamp(8 / (1 + S.users / 10), 0.75, 8));
+    const PACE = [0.7, 0.55, 0.75, 1.1];
+    const speed = (s) => PACE[s] * 1.7 ** (S.lvl[s] - 1);
+    const bugChance = (n) => (n.auto ? [0.3, 0.14, 0.04][S.lvl[1] - 1] : 0.06);
+    const catchChance = (n) => (n.auto ? [0.7, 0.9, 1][S.lvl[2] - 1] : 0.92);
+    const autoCount = () => S.nodes.filter((c) => c[0]?.auto).length;
+
+    const gain = (v, free) => {
+        S.credits += v;
+        S.earned += v;
+        if (free) S.freeEarned += v;
+    };
+    const floater = (text, x, y, strong) => { if (S.floaters.length < 30) S.floaters.push({ text, x, y, life: 1.3, strong }); };
+
+    const take = () => {
+        if (!S.inbox.length || !S.nodes[0][0] || S.q[0].length >= 3) return false;
+        S.q[0].push(S.inbox.shift());
+        return true;
+    };
+    function finish(s, n) {
+        const f = n.job;
+        n.job = null;
+        n.flash = 0.35;
+        if (s === 1) f.bug = !f.hot && Math.random() < bugChance(n);
+        if (s === 2 && f.bug && Math.random() < catchChance(n)) {
+            f.bug = false;
+            floater('bug caught · back to code', COLX[2], ROWY[0] - 0.85);
+            S.q[1].push(f);
+            return;
+        }
+        if (s === 3) { ship(f); return; }
+        S.q[s + 1].push(f);
+    }
+    function ship(f) {
+        const v = Math.round(f.size * 10 * (1 + S.users / 100) * (S.genesis ? 2 : 1));
+        gain(v, !f.touched);
+        S.shipped++;
+        S.shipT = 4;
+        floater(`+${fmt(v)}`, COLX[3], ROWY[0] - 0.85, true);
+        if (f.hot) {
+            f.hot.broken = false;
+            f.hot.flash = 1;
+            S.users += 2;
+        } else {
+            const b = { name: f.name, kind: f.kind, broken: f.bug, flash: 1 };
+            S.blocks.push(b);
+            S.users += f.size * 2 + 1;
+            if (f.bug) {
+                S.escT = 7;
+                S.users = Math.max(0, S.users - 5);
+                if (!S.self) buzz([40, 50, 40]);
+                if (!S.self) banner('Bug in production', `${f.name} broke for your users. A fix goes to the top of the inbox.`, 2.4);
+                S.inbox.unshift(makeFeature(b));
+            }
+            f.block = b;
+        }
+        S.flying.push(f);
+        if (S.shipped === 1) { banner('First feature shipped', 'Your app exists, and three people already use it.', 2.6); buzz([18, 60, 28]); }
+        if (S.blocks.length === 10 && !S.genesis) banner('MVP', `Ten features and ${S.users} users. Now it has to scale.`, 2.2);
+    }
+    const work = (n) => {
+        if (!n || n.auto || !n.job) return false;
+        const f = n.job;
+        f.prog += 1 / (f.size + 1);
+        f.touched = true;
+        S.clicks++;
+        n.flash = 0.12;
+        if (f.prog >= 0.999) finish(S.nodes.findIndex((c) => c.includes(n)), n);
+        return true;
+    };
+
+    /* What can be built now. Every purchase is a piece on the board. */
+    const offers = () => {
+        const o = [];
+        const miss = S.nodes.findIndex((c) => !c[0]);
+        if (miss >= 0 && (miss === 0 || S.q[miss].length || S.shipped)) {
+            o.push({ id: `you${miss}`, name: `${STAGES[miss].name} step`, cost: 0, at: ['slot', miss, 0],
+                desc: miss === 0 ? 'Every feature starts with a spec. You write it yourself: click the step to work.' : `You do it by hand, like the steps before it. Click it to ${STAGES[miss].verb.toLowerCase()}.`,
+                buy: () => place(miss, 0, false) });
+        }
+        if (S.shipped >= 1) {
+            STAGES.forEach((st, s) => {
+                const n = S.nodes[s][0];
+                if (n && !n.auto) o.push({ id: `bot${s}`, name: st.bot, cost: st.cost, desc: st.desc, at: ['node', s, 0], buy: () => automate(n) });
+            });
+        }
+        if (S.shipped >= 2 && !S.cond && S.nodes[0][0]) {
+            o.push({ id: 'cond', name: 'Conductor', cost: 50, at: ['cond'], desc: 'Takes requests out of the inbox for you, so none get lost.',
+                buy: () => { S.cond = true; ring(COND[0], COND[1]); } });
+        }
+        STAGES.forEach((st, s) => {
+            if (S.nodes[s][0]?.auto && S.lvl[s] < 3) {
+                o.push({ id: `lvl${s}`, name: `Faster model · ${st.bot}`, level: S.lvl[s], cost: Math.round(55 * 2.6 ** (S.lvl[s] - 1) * (1 + s * 0.12)),
+                    desc: st.faster, at: ['node', s, 0], buy: () => { S.lvl[s]++; S.nodes[s].forEach((n, r) => n && ring(...nodeAt(s, r))); } });
+            }
+        });
+        if (!S.loom && S.cond && autoCount() >= 3) {
+            o.push({ id: 'loom', name: 'Loom', cost: 160, at: ['loom'], desc: 'Weaves the steps together so each one can run in parallel: opens more slots on every step.',
+                buy: () => { S.loom = true; ring(LOOM[0], LOOM[1], true); } });
+        }
+        if (S.loom) {
+            STAGES.forEach((st, s) => {
+                const r = S.nodes[s].indexOf(null);
+                if (S.nodes[s][0]?.auto && r > 0) {
+                    o.push({ id: `par${s}`, name: `Another ${st.bot}`, cost: Math.round(90 * 1.55 ** S.extra), at: ['slot', s, r],
+                        desc: `Works next to the first one, so ${st.name} can take two features at once.`, buy: () => { place(s, r, true); S.extra++; } });
+                }
+            });
+        }
+        if (S.loom && !S.genesis && autoCount() === 4) {
+            o.push({ id: 'genesis', name: 'Genesis core', cost: 1200, big: true, at: ['users'],
+                desc: 'Comes up with new features by itself instead of waiting for users to ask. Worth double.', buy: () => genesis() });
+        }
+        if (S.genesis && !S.self) {
+            o.push({ id: 'self', name: 'Point it at itself', cost: 8000, big: true, at: ['users'],
+                desc: 'It starts building its own pipeline: it buys, places and upgrades every piece.', buy: () => pointAtItself() });
+        }
+        return o;
+    };
+    function place(s, r, auto) {
+        S.nodes[s][r] = { auto, job: null, flash: 0.6 };
+        ring(...nodeAt(s, r));
+    }
+    function automate(n) {
+        n.auto = true;
+        n.flash = 0.6;
+        const s = S.nodes.findIndex((c) => c.includes(n));
+        ring(...nodeAt(s, 0));
+    }
+    function genesis() {
+        S.genesis = true;
+        S.coreFlash = 1;
+        S.shake = reduced ? 0 : 0.35;
+        ring(USERS[0], USERS[1], true);
+        banner('Genesis core online', 'It invents its own features now, worth double.', 2.4);
+        buzz([20, 40, 60]);
+    }
+    function pointAtItself() {
+        S.self = true;
+        S.shake = reduced ? 0 : 0.3;
+        ring(USERS[0], USERS[1], true);
+        banner('Pointed at itself', 'Now it builds the rest of its own pipeline.', 2.4);
+    }
+    const ring = (x, y, big) => S.rings.push({ x, y, t: 0, big });
+
+    const buy = (id, auto) => {
+        const it = offers().find((x) => x.id === id);
+        if (!it || S.credits < it.cost) return false;
+        S.credits -= it.cost;
+        if (!auto) S.clicks++;
+        it.buy();
+        if (auto) {
+            S.toast = `It built: ${it.name}`;
+            S.toastT = 1.2;
+            const [tx, ty] = target(it.at);
+            S.sparks.push({ x0: USERS[0], y0: USERS[1], x1: tx, y1: ty, t: 0 });
+        }
+        syncUi(true);
+        return true;
+    };
+    const target = (at) => {
+        if (at[0] === 'slot' || at[0] === 'node') return nodeAt(at[1], at[2]);
+        if (at[0] === 'cond') return COND;
+        if (at[0] === 'loom') return LOOM;
+        return USERS;
+    };
+    const nudge = (pred) => {
+        for (const [id, b] of buttons) {
+            if (!pred(id)) continue;
+            b.classList.remove('nudge');
+            void b.offsetWidth;
+            b.classList.add('nudge');
+            b.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        }
+    };
+    /* Clicking a place on the board builds its cheapest piece, or points at it in the list */
+    const tryBuild = (match) => {
+        const list = offers().filter((it) => match(it.at)).sort((a, b) => a.cost - b.cost);
+        if (!list.length) return false;
+        const ok = list.find((it) => it.cost <= S.credits);
+        if (ok) return buy(ok.id);
+        const ids = list.map((it) => it.id);
+        nudge((id) => ids.includes(id));
+        const [x, y] = target(list[0].at);
+        floater(`needs ${fmt(list[0].cost)} credits`, x, y - 0.8);
+        return false;
+    };
+
+    /* The bloom: copies of the finished pipeline spread on a sunflower spiral
+       around the board, each wired to an older one, income streaming inwards. */
+    const spiral = () => {
+        const [a, b, c, d] = bounds();
+        const r0 = Math.hypot(c - a, d - b) / 2 + 0.6;
+        const spread = 0.95;
+        return { r0, spread, hole: (r0 / spread) ** 2 };
+    };
+    function bloom() {
+        S.bloomAt = time;
+        S.spawnClock = 0.8;
+        S.spawnEvery = 0.3;
+        S.shake = reduced ? 0 : 0.5;
+        ring(...centre(), true);
+        banner('It copies itself', 'Every new pipeline wires itself to the ones before it.', 2.6);
+        buzz([30, 40, 30, 40, 90]);
+    }
+    const spawn = () => {
+        const { spread, hole } = spiral();
+        const n = S.gen.length;
+        const r = spread * Math.sqrt(n + hole);
+        const a = n * GOLDEN;
+        const g = { x: Math.cos(a) * r, y: Math.sin(a) * r, r, parent: -1, t: Math.random(), flash: 0 };
+        let best = 3.6;
+        for (let i = 0; i < n; i++) {
+            const o = S.gen[i];
+            if (o.r >= r - 0.2) continue;
+            const dd = Math.hypot(o.x - g.x, o.y - g.y);
+            if (dd < best) { best = dd; g.parent = i; }
+        }
+        S.gen.push(g);
+        S.rings.push({ x: g.x, y: g.y, t: 0, gen: true });
+        if (S.gen.length === MAX) {
+            S.finale = true;
+            banner('It no longer needs you.', `${fmt(S.shipped)} features shipped · ${S.clicks} clicks from you`, 7);
+        }
+    };
+
+    let bannerT = 0;
+    function banner(title, sub, hold) {
+        if (!ui.banner) return;
+        ui.banner.innerHTML = `<b>${title}</b><span>${sub}</span>`;
+        ui.banner.classList.add('show');
+        bannerT = hold;
+    }
+
+    /* The one manual thing worth doing next, for the button and the keyboard */
+    const task = () => {
+        for (let s = 3; s >= 0; s--) {
+            const n = S.nodes[s][0];
+            if (n && !n.auto && n.job) return { label: `${STAGES[s].verb}: ${n.job.name}`, run: () => work(n) };
+        }
+        if (!S.cond && S.inbox.length && S.nodes[0][0] && S.q[0].length < 3) return { label: 'Take the next request', run: () => { S.clicks++; take(); } };
+        const miss = S.nodes.findIndex((c) => !c[0]);
+        if (miss >= 0 && (miss === 0 || S.q[miss].length)) return { label: `Place the ${STAGES[miss].name} step`, run: () => buy(`you${miss}`) };
+        return null;
+    };
+
+    const hint = () => {
+        if (S.finale) return 'That is the job: build the thing that builds the thing.';
+        if (S.toastT > 0) return S.toast;
+        if (S.gen.length) return 'Each copy runs the whole pipeline and wires itself to an older one.';
+        if (S.self) return 'Pointed at itself: it places, buys and upgrades its own pieces.';
+        if (S.genesis) return 'It invents its own features now. Point it at itself to close the loop.';
+        const miss = S.nodes.findIndex((c) => !c[0]);
+        if (!S.shipped && miss === 0) return 'A user wants a sign-up page, and nothing exists yet. Place the first step of your pipeline: Spec.';
+        if (miss > 0 && S.q[miss].length) return `The ${STAGES[miss - 1].name.toLowerCase()} is done, but there is nowhere to ${STAGES[miss].verb.toLowerCase()}. Place the ${STAGES[miss].name} step.`;
+        if (!S.shipped && S.inbox.length && !S.q[0].length && !S.nodes[0][0].job) return 'The request waits in the inbox. Take it.';
+        if (!S.shipped) {
+            const t = task();
+            if (t) return `${t.label.split(':')[0]}: click the step, or the button.`;
+        }
+        if (S.shipT > 0 && S.shipped < 3) return 'Shipped! Every feature adds a block to your app and brings users, and users ask for more.';
+        if (S.escT > 0) return 'A bug reached your users. A better test bot lets fewer of them through.';
+        if (S.lostT > 0 && !S.cond) return 'Requests pile up and get lost while you work. A conductor takes them in for you.';
+        if (!autoCount()) return 'You do every step by hand. Replace yourself with a bot, starting with the step you click most.';
+        let worst = -1;
+        S.q.forEach((q, s) => { if (s > 0 && q.length >= 3 && (worst < 0 || q.length > S.q[worst].length)) worst = s; });
+        if (worst >= 0) {
+            const st = STAGES[worst];
+            return S.nodes[worst][0]?.auto
+                ? `Work piles up in front of ${st.name}. ${S.loom ? `Add another ${st.bot}` : 'A loom would let it run in parallel'}, or give it a faster model.`
+                : `Work piles up in front of ${st.name}, and that one is still you. Automate it.`;
+        }
+        const o = offers();
+        if (o.some((it) => it.id === 'genesis')) return 'It all runs by itself, but the ideas still come from users. Build the genesis core.';
+        if (o.some((it) => it.id === 'loom')) return 'Each step works on one feature at a time. A loom lets steps run in parallel.';
+        if (autoCount() < 4) return 'Keep replacing yourself: the steps you still do by hand are the slowest.';
+        return 'More features, more users, more requests. Find the slowest step and fix it.';
+    };
+
+    /* Shop list: rebuilt when the set of offers changes */
+    const buttons = new Map();
+    let shopKey = '';
+    function syncUi(force) {
+        if (!S) return;
+        if (ui.credits) ui.credits.textContent = fmt(S.credits);
+        if (ui.users) ui.users.textContent = fmt(S.users);
+        if (ui.shipped) ui.shipped.textContent = fmt(S.shipped);
+        if (ui.self) ui.self.textContent = String(S.earned ? Math.floor((100 * S.freeEarned) / S.earned) : 0);
+        const list = offers();
+        const key = list.map((it) => it.id).join();
+        if (ui.shop && (force || key !== shopKey)) {
+            shopKey = key;
+            const keep = document.activeElement;
+            ui.shop.textContent = '';
+            buttons.clear();
+            for (const it of list) {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = `f-item${it.big ? ' f-big' : ''}`;
+                b.innerHTML = '<span class="f-name"><b></b><i></i></span><small></small><span class="f-cost"></span>';
+                b.querySelector('b').textContent = it.name;
+                b.querySelector('small').textContent = it.desc;
+                b.addEventListener('click', () => buy(it.id));
+                ui.shop.append(b);
+                buttons.set(it.id, b);
+            }
+            if (!list.length) {
+                const p = document.createElement('p');
+                p.className = 'f-empty';
+                p.textContent = S.self ? 'Nothing left for you to build. It builds itself now.' : 'Nothing to build yet. Ship a feature first.';
+                ui.shop.append(p);
+            }
+            if (keep && !keep.isConnected && buttons.size) buttons.values().next().value.focus({ preventScroll: true });
+        }
+        for (const it of list) {
+            const b = buttons.get(it.id);
+            if (!b) continue;
+            b.disabled = S.credits < it.cost;
+            b.querySelector('i').textContent = it.level ? `lvl ${it.level} → ${it.level + 1}` : '';
+            b.querySelector('.f-cost').textContent = it.cost ? `${fmt(it.cost)} credits` : 'free';
+            b.classList.toggle('ready', !b.disabled);
+        }
+        const t = task();
+        if (ui.act) {
+            ui.act.hidden = S.self || !t;
+            if (t) ui.act.textContent = t.label;
+        }
+        const text = hint();
+        if (ui.say && (force || text !== S.said)) { ui.say.textContent = text; S.said = text; }
+    }
+
+    /* Simulation */
+    const blockPos = (b) => {
+        const i = Math.max(0, S.blocks.indexOf(b));
+        const L = blockLayout(S.blocks.length);
+        const j = i - L.first;
+        if (j < 0) return [app().x, app().y];
+        const r = blockRect(j, L);
+        return [r.x + r.w / 2, r.y + r.h / 2];
+    };
+    const update = (dt) => {
+        time += dt;
+        S.shake = Math.max(0, S.shake - dt);
+        S.coreFlash = Math.max(0, S.coreFlash - dt * 2);
+        S.toastT = Math.max(0, S.toastT - dt);
+        S.lostT = Math.max(0, S.lostT - dt);
+        S.escT = Math.max(0, S.escT - dt);
+        S.shipT = Math.max(0, S.shipT - dt);
+
+        /* Requests: the first one waits for you; after that users ask */
+        if (!S.inbox.length && !S.shipped && !S.q.some((q) => q.length) && !S.nodes.some((c) => c.some((n) => n?.job)) && S.nextId === 1) S.inbox.push(makeFeature());
+        if (S.shipped) {
+            S.arrive -= dt;
+            while (S.arrive <= 0) {
+                S.arrive += arriveEvery();
+                if (S.inbox.length >= capacity()) {
+                    S.users = Math.max(0, S.users - 1);
+                    S.lostT = 6;
+                    floater('request lost', INBOX[0], INBOX[1] - 1.3);
+                } else S.inbox.push(makeFeature());
+            }
+        }
+        if (S.cond) {
+            S.condClock -= dt;
+            if (S.condClock <= 0) { S.condClock = 0.25; take(); }
+        }
+        S.nodes.forEach((col, s) => col.forEach((n) => {
+            if (!n) return;
+            n.flash = Math.max(0, n.flash - dt);
+            if (!n.job && S.q[s].length) { n.job = S.q[s].shift(); n.job.prog = 0; }
+            if (n.job && n.auto) {
+                n.job.prog += (dt * speed(s)) / n.job.size;
+                if (n.job.prog >= 1) finish(s, n);
+            }
+        }));
+
+        /* Every feature glides to where it belongs */
+        const ease = 1 - Math.exp(-dt * 9);
+        const glide = (f, x, y) => { f.x += (x - f.x) * ease; f.y += (y - f.y) * ease; };
+        S.inbox.forEach((f, i) => glide(f, INBOX[0], INBOX[1] - 0.66 - Math.min(i, 5) * 0.09));
+        S.q.forEach((q, s) => q.forEach((f, i) => glide(f, gapX(s), -Math.min(i, 3) * 0.08)));
+        S.nodes.forEach((col, s) => col.forEach((n, r) => { if (n?.job) glide(n.job, ...nodeAt(s, r)); }));
+        for (const f of S.flying) {
+            const [x, y] = f.block ? blockPos(f.block) : [app().x, app().y];
+            glide(f, x, y);
+            if (Math.hypot(f.x - x, f.y - y) < 0.12) f.done = true;
+        }
+        S.flying = S.flying.filter((f) => !f.done);
+        for (const b of S.blocks) if (b.flash) b.flash = Math.max(0, b.flash - dt * 1.5);
+
+        if (S.self) {
+            S.autoClock -= dt;
+            if (S.autoClock <= 0) {
+                S.autoClock = 0.55;
+                const list = offers().filter((it) => !it.big).sort((a, b) => a.cost - b.cost);
+                if (list.length && list[0].cost <= S.credits) buy(list[0].id, true);
+                if (!list.length && S.bloomAt < 0) bloom();
+            }
+        }
+        for (const p of S.sparks) p.t += dt / 0.6;
+        S.sparks = S.sparks.filter((p) => p.t < 1);
+
+        if (S.bloomAt >= 0) {
+            if (!reduced) S.spin += dt * 0.02;
+            if (S.gen.length < MAX && time > S.bloomAt + 0.8) {
+                S.spawnClock -= dt;
+                while (S.spawnClock <= 0 && S.gen.length < MAX) {
+                    spawn();
+                    S.spawnEvery = Math.max(0.06, S.spawnEvery * 0.975);
+                    S.spawnClock += S.spawnEvery;
+                }
+            }
+            S.gen.forEach((g, i) => {
+                g.t += dt / 2.2;
+                if (g.t < 1) return;
+                g.t -= 1;
+                g.flash = 1;
+                gain(40, true);
+                S.shipped++;
+                if (S.packets.length < 500) S.packets.push({ at: i, t: 0 });
+            });
+            for (const p of S.packets) {
+                p.t += dt / 0.15;
+                if (p.t >= 1) {
+                    const g = S.gen[p.at];
+                    if (g.parent < 0) { p.done = true; S.coreFlash = Math.min(1, S.coreFlash + 0.2); } else { p.at = g.parent; p.t -= 1; }
+                }
+            }
+            S.packets = S.packets.filter((p) => !p.done);
+            for (const g of S.gen) if (g.flash) g.flash = Math.max(0, g.flash - dt * 3);
+        }
+        for (const f of S.floaters) { f.y -= dt * 0.7; f.life -= dt; }
+        S.floaters = S.floaters.filter((f) => f.life > 0);
+        for (const r of S.rings) r.t += dt;
+        S.rings = S.rings.filter((r) => r.t < (r.big ? 1.6 : 0.7));
+        if (bannerT > 0) { bannerT -= dt; if (bannerT <= 0) ui.banner?.classList.remove('show'); }
+
+        /* Camera: the board and the app, then pull back as the copies spread */
+        let [x0, y0, x1, y1] = bounds();
+        if (S.bloomAt >= 0) {
+            const [cx, cy] = centre();
+            const age = clamp((time - S.bloomAt) / 1.4, 0, 1);
+            const outer = S.gen.length ? S.gen[S.gen.length - 1].r + 1.2 : spiral().r0;
+            const R = Math.max((x1 - x0) / 2, (y1 - y0) / 2, outer * age);
+            x0 = cx - R; x1 = cx + R; y0 = cy - R; y1 = cy + R;
+        }
+        const e2 = reduced ? 1 : 1 - Math.exp(-dt * 2.4);
+        view.x += ((x0 + x1) / 2 - view.x) * e2;
+        view.y += ((y0 + y1) / 2 - view.y) * e2;
+        view.w += (x1 - x0 - view.w) * e2;
+        view.h += (y1 - y0 - view.h) * e2;
+
+        uiClock -= dt;
+        if (uiClock <= 0) { uiClock = 0.12; syncUi(false); }
+    };
+
+    /* Drawing */
+    const scale = () => Math.min((region.x1 - region.x0) / view.w, (region.y1 - region.y0) / view.h) * 0.96;
+    const sx = (x) => (region.x0 + region.x1) / 2 + (x - view.x) * scale();
+    const sy = (y) => (region.y0 + region.y1) / 2 + (y - view.y) * scale();
+    const rr = (x, y, w, h, r) => {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+    };
+    const label = (str, x, y, px, color, weight = 800, font = 'Archivo, system-ui, sans-serif', align = 'center') => {
+        ctx.font = `${weight} ${px}px ${font}`;
+        ctx.fillStyle = color;
+        ctx.textAlign = align;
+        ctx.textBaseline = 'middle';
+        ctx.fillText(str, x, y);
+    };
+    const fit = (str, px, max, weight = 800, font = 'Archivo, system-ui, sans-serif') => {
+        ctx.font = `${weight} ${px}px ${font}`;
+        if (ctx.measureText(str).width <= max) return str;
+        let s = str;
+        while (s.length > 2 && ctx.measureText(`${s}…`).width > max) s = s.slice(0, -1);
+        return `${s}…`;
+    };
+    const hit = (wx, wy, w, h, k, fn) => hits.push({ x0: sx(wx) - (w * k) / 2, y0: sy(wy) - (h * k) / 2, x1: sx(wx) + (w * k) / 2, y1: sy(wy) + (h * k) / 2, fn });
+    const pulse = () => (reduced ? 1 : 0.55 + 0.45 * Math.sin(time * 5));
+    const wire = (ax, ay, bx, by, k, alpha, flow) => {
+        const x1 = sx(ax);
+        const y1 = sy(ay);
+        const x2 = sx(bx);
+        const y2 = sy(by);
+        const mx = (x1 + x2) / 2;
+        ctx.lineWidth = Math.max(1, 0.035 * k);
+        ctx.strokeStyle = `rgba(242,244,248,${alpha})`;
+        ctx.setLineDash(flow ? [0.14 * k, 0.12 * k] : []);
+        ctx.lineDashOffset = reduced ? 0 : -time * k * 0.8;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.bezierCurveTo(mx, y1, mx, y2, x2, y2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+    };
+    const socket = (wx, wy, w, h, k, title, cost, fn) => {
+        const x = sx(wx);
+        const y = sy(wy);
+        const afford = cost <= S.credits;
+        rr(x - (w * k) / 2, y - (h * k) / 2, w * k, h * k, 0.2 * k);
+        ctx.fillStyle = afford ? `rgba(142,166,255,${0.08 + 0.1 * pulse()})` : 'rgba(242,244,248,.03)';
+        ctx.fill();
+        ctx.setLineDash([0.12 * k, 0.09 * k]);
+        ctx.lineWidth = Math.max(1, 0.035 * k);
+        ctx.strokeStyle = afford ? ACC : 'rgba(242,244,248,.3)';
+        ctx.stroke();
+        ctx.setLineDash([]);
+        const px = clamp(0.22 * k, 8, 15);
+        label('+', x, y - px * 0.55, px * 1.5, afford ? ACC : 'rgba(242,244,248,.5)', 500);
+        label(fit(title, px * 0.8, w * k - 6), x, y + px * 0.45, px * 0.8, afford ? PAPER : 'rgba(242,244,248,.55)', 700);
+        label(cost ? `${fmt(cost)} cr` : 'free', x, y + px * 1.3, px * 0.66, afford ? ACC : 'rgba(242,244,248,.45)', 500, MONO);
+        hit(wx, wy, w, h, k, fn);
+    };
+
+    const drawNode = (s, r, n, k, badge) => {
+        const [wx, wy] = nodeAt(s, r);
+        const x = sx(wx);
+        const y = sy(wy);
+        const w = NW * k;
+        const h = NH * k;
+        const st = STAGES[s];
+        rr(x - w / 2, y - h / 2, w, h, 0.18 * k);
+        ctx.fillStyle = n.auto ? NODE2 : NODE;
+        ctx.fill();
+        const f = n.job;
+        if (f) {
+            ctx.save();
+            ctx.clip();
+            ctx.fillStyle = n.auto ? 'rgba(142,166,255,.35)' : ACC;
+            ctx.fillRect(x - w / 2, y - h / 2, w * clamp(f.prog, 0, 1), h);
+            ctx.restore();
+        }
+        const waiting = !n.auto && f;
+        ctx.lineWidth = Math.max(1, (waiting ? 0.07 : 0.04) * k);
+        ctx.strokeStyle = waiting ? `rgba(142,166,255,${0.5 + 0.5 * pulse()})` : n.auto ? ACC : 'rgba(242,244,248,.75)';
+        ctx.stroke();
+        if (n.flash > 0) {
+            ctx.globalAlpha = clamp(n.flash * 2, 0, 1);
+            ctx.lineWidth = 0.12 * k;
+            ctx.strokeStyle = PAPER;
+            ctx.stroke();
+            ctx.globalAlpha = 1;
+        }
+        const px0 = clamp(0.24 * k, 8, 16);
+        /* shrink a long name a little before cutting it */
+        const name = n.auto ? st.bot : st.name;
+        ctx.font = `800 ${px0}px Archivo, system-ui, sans-serif`;
+        const px = Math.max(px0 * 0.8, Math.min(px0, (px0 * (w - 8)) / ctx.measureText(name).width));
+        const title = fit(name, px, w - 8);
+        const sub = n.auto ? `bot · lvl ${S.lvl[s]}` : f ? 'you · click' : 'you';
+        label(title, x, y - px0 * 0.45, px, PAPER);
+        label(sub, x, y + px0 * 0.5, px0 * 0.62, n.auto ? ACC : 'rgba(242,244,248,.7)', 500, MONO);
+        if (f && !n.auto) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(x - w / 2, y - h / 2, w * clamp(f.prog, 0, 1), h);
+            ctx.clip();
+            label(title, x, y - px0 * 0.45, px, NODE);
+            label(sub, x, y + px0 * 0.5, px0 * 0.62, NODE, 500, MONO);
+            ctx.restore();
+        }
+        if (f && k > 26) label(fit(f.name, px0 * 0.62, w + 0.6 * k, 500, MONO), x, y + h / 2 + px0 * 0.75, px0 * 0.62, 'rgba(242,244,248,.75)', 500, MONO);
+        if (badge) {
+            const bx = x + w / 2 - 2;
+            const by = y - h / 2 + 2;
+            const br = clamp(0.17 * k, 6, 11);
+            ctx.beginPath();
+            ctx.arc(bx, by, br * (0.92 + 0.08 * pulse()), 0, 6.2832);
+            ctx.fillStyle = ACC;
+            ctx.fill();
+            label('↑', bx, by + 0.5, br * 1.3, NODE, 800);
+        }
+        hit(wx, wy, NW, NH, k, () => {
+            if (work(n)) return;
+            tryBuild((at) => at[0] === 'node' && at[1] === s);
+        });
+    };
+
+    /* App preview: every shipped feature is a block */
+    const blockLayout = (count) => {
+        const a = app();
+        const top = a.y - a.h / 2 + 0.52;
+        const innerH = a.h - 0.66;
+        const innerW = a.w - 0.3;
+        const cols = portrait ? (count <= 8 ? 4 : count <= 18 ? 6 : 8) : count <= 8 ? 2 : count <= 18 ? 3 : 4;
+        const bh = portrait ? (count <= 8 ? 0.82 : 0.56) : Math.min(0.62, (innerW / cols) * 0.62);
+        const rows = Math.max(1, Math.floor((innerH + 0.08) / (bh + 0.08)));
+        return { a, top, innerW, cols, rows, bh, first: Math.max(0, count - rows * cols) };
+    };
+    const blockRect = (j, L) => {
+        const gap = 0.08;
+        const bw = (L.innerW - gap * (L.cols - 1)) / L.cols;
+        const c = j % L.cols;
+        const r = Math.floor(j / L.cols);
+        return { x: L.a.x - L.innerW / 2 + c * (bw + gap), y: L.top + r * (L.bh + gap), w: bw, h: L.bh };
+    };
+    const drawApp = (k) => {
+        const a = app();
+        const x = sx(a.x - a.w / 2);
+        const y = sy(a.y - a.h / 2);
+        const w = a.w * k;
+        const h = a.h * k;
+        rr(x, y, w, h, 0.2 * k);
+        ctx.fillStyle = '#0a0f22';
+        ctx.fill();
+        ctx.lineWidth = Math.max(1, 0.04 * k);
+        ctx.strokeStyle = 'rgba(242,244,248,.55)';
+        ctx.stroke();
+        const bar = 0.4 * k;
+        ctx.fillStyle = 'rgba(242,244,248,.07)';
+        ctx.fillRect(x + 1, y + 1, w - 2, bar);
+        for (let i = 0; i < 3; i++) {
+            ctx.beginPath();
+            ctx.arc(x + 0.22 * k + i * 0.17 * k, y + bar / 2, Math.max(1.5, 0.05 * k), 0, 6.2832);
+            ctx.fillStyle = 'rgba(242,244,248,.4)';
+            ctx.fill();
+        }
+        const px = clamp(0.2 * k, 8, 13);
+        label(`Your app · v0.${S.blocks.length}`, x + w - 0.15 * k, y + bar / 2, px * 0.85, 'rgba(242,244,248,.8)', 500, MONO, 'right');
+        if (!S.blocks.length) {
+            label('Nothing here yet', x + w / 2, y + h / 2, px, 'rgba(242,244,248,.45)', 600);
+            return;
+        }
+        const L = blockLayout(S.blocks.length);
+        for (let j = 0; j < S.blocks.length - L.first; j++) {
+            const b = S.blocks[L.first + j];
+            const R = blockRect(j, L);
+            const bx = sx(R.x);
+            const by = sy(R.y);
+            const bw = R.w * k;
+            const bh = R.h * k;
+            rr(bx, by, bw, bh, Math.min(0.08 * k, 6));
+            ctx.fillStyle = b.flash ? `rgba(142,166,255,${0.25 + 0.5 * b.flash})` : 'rgba(142,166,255,.16)';
+            ctx.fill();
+            if (b.broken) {
+                ctx.setLineDash([3, 3]);
+                ctx.strokeStyle = PAPER;
+                ctx.lineWidth = 1.2;
+                ctx.stroke();
+                ctx.setLineDash([]);
+                if (bh > 12) label('bug', bx + bw / 2, by + bh / 2, clamp(bh * 0.4, 7, 11), PAPER, 700, MONO);
+                continue;
+            }
+            if (bw < 16 || bh < 10) continue;
+            ctx.fillStyle = 'rgba(242,244,248,.55)';
+            const p = Math.max(2, bh * 0.18);
+            const iw = bw - p * 2;
+            const ih = bh - p * 2;
+            const ix = bx + p;
+            const iy = by + p;
+            if (b.kind === 'form') { ctx.fillRect(ix, iy, iw * 0.7, ih * 0.18); ctx.fillRect(ix, iy + ih * 0.38, iw * 0.7, ih * 0.18); ctx.fillStyle = ACC; ctx.fillRect(ix, iy + ih * 0.76, iw * 0.35, ih * 0.24); }
+            else if (b.kind === 'list') { for (let i = 0; i < 3; i++) ctx.fillRect(ix, iy + i * ih * 0.38, iw * (0.9 - i * 0.15), ih * 0.18); }
+            else if (b.kind === 'chart') { for (let i = 0; i < 4; i++) { const hh = ih * [0.45, 0.8, 0.6, 1][i]; ctx.fillRect(ix + i * iw * 0.26, iy + ih - hh, iw * 0.18, hh); } }
+            else if (b.kind === 'media') { ctx.beginPath(); ctx.arc(ix + ih / 2, iy + ih / 2, ih / 2, 0, 6.2832); ctx.fill(); ctx.fillRect(ix + ih + p, iy + ih * 0.2, iw - ih - p, ih * 0.2); ctx.fillRect(ix + ih + p, iy + ih * 0.6, (iw - ih - p) * 0.6, ih * 0.2); }
+            else if (b.kind === 'bar') { ctx.fillRect(ix, iy + ih * 0.3, iw, ih * 0.4); }
+            else { rr(ix, iy + ih * 0.2, ih * 1.2, ih * 0.6, ih * 0.3); ctx.fill(); ctx.fillStyle = ACC; ctx.beginPath(); ctx.arc(ix + ih * 0.9, iy + ih / 2, ih * 0.22, 0, 6.2832); ctx.fill(); ctx.fillStyle = 'rgba(242,244,248,.55)'; ctx.fillRect(ix + ih * 1.5, iy + ih * 0.4, iw - ih * 1.5, ih * 0.2); }
+        }
+        if (L.first) label(`+${L.first} more`, x + w - 0.15 * k, y + h - 0.16 * k, px * 0.75, 'rgba(242,244,248,.6)', 500, MONO, 'right');
+    };
+
+    const draw = () => {
+        const k = scale();
+        hits = [];
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.fillStyle = '#070b19';
+        ctx.fillRect(0, 0, W, H);
+        for (const d of dust) {
+            ctx.globalAlpha = d[3];
+            ctx.fillStyle = PAPER;
+            ctx.fillRect(d[0] * W, d[1] * H, d[2], d[2]);
+        }
+        ctx.globalAlpha = 1;
+        if (S.shake > 0) ctx.translate((Math.random() - 0.5) * S.shake * 16, (Math.random() - 0.5) * S.shake * 16);
+        const off = S.offers || offers();
+        const has = (pred) => off.find(pred);
+
+        /* The copies around the board */
+        if (S.bloomAt >= 0) {
+            const [cx, cy] = centre();
+            const c = Math.cos(S.spin);
+            const s = Math.sin(S.spin);
+            const pos = (g) => [cx + g.x * c - g.y * s, cy + g.x * s + g.y * c];
+            const { r0 } = spiral();
+            const age = clamp((time - S.bloomAt) / 1, 0, 1);
+            ctx.beginPath();
+            ctx.arc(sx(cx), sy(cy), (r0 - 0.5) * k * age, 0, 6.2832);
+            ctx.lineWidth = Math.max(1, 0.05 * k);
+            ctx.strokeStyle = `rgba(142,166,255,${0.3 + 0.4 * S.coreFlash})`;
+            ctx.stroke();
+            ctx.lineWidth = Math.max(0.6, 0.03 * k);
+            ctx.strokeStyle = 'rgba(242,244,248,.2)';
+            ctx.beginPath();
+            for (const g of S.gen) {
+                const [gx, gy] = pos(g);
+                if (g.parent >= 0) {
+                    const [px, py] = pos(S.gen[g.parent]);
+                    ctx.moveTo(sx(gx), sy(gy));
+                    ctx.lineTo(sx(px), sy(py));
+                } else {
+                    const a = Math.atan2(gy - cy, gx - cx);
+                    ctx.moveTo(sx(gx), sy(gy));
+                    ctx.lineTo(sx(cx + Math.cos(a) * (r0 - 0.5)), sy(cy + Math.sin(a) * (r0 - 0.5)));
+                }
+            }
+            ctx.stroke();
+            /* each copy is a tiny four-step pipeline, lit as it ships */
+            const cw = Math.max(9, 0.86 * k);
+            const ch = Math.max(4, 0.34 * k);
+            for (const g of S.gen) {
+                const [gx, gy] = pos(g);
+                const x = sx(gx) - cw / 2;
+                const y = sy(gy) - ch / 2;
+                rr(x, y, cw, ch, Math.min(3, ch / 3));
+                ctx.fillStyle = NODE;
+                ctx.fill();
+                ctx.lineWidth = 1;
+                ctx.strokeStyle = 'rgba(242,244,248,.45)';
+                ctx.stroke();
+                const lit = Math.floor(clamp(g.t, 0, 0.999) * 4);
+                for (let i = 0; i < 4; i++) {
+                    ctx.fillStyle = g.flash ? `rgba(142,166,255,${0.4 + 0.6 * g.flash})` : i <= lit ? 'rgba(142,166,255,.85)' : 'rgba(242,244,248,.18)';
+                    ctx.fillRect(x + 1.5 + i * ((cw - 3) / 4), y + 1.5, (cw - 3) / 4 - 1, ch - 3);
+                }
+            }
+            ctx.globalCompositeOperation = 'lighter';
+            const ps = Math.max(8, 0.5 * k);
+            for (const p of S.packets) {
+                const g = S.gen[p.at];
+                const [ax, ay] = pos(g);
+                let bx;
+                let by;
+                if (g.parent >= 0) [bx, by] = pos(S.gen[g.parent]);
+                else { const a = Math.atan2(ay - cy, ax - cx); bx = cx + Math.cos(a) * (r0 - 0.5); by = cy + Math.sin(a) * (r0 - 0.5); }
+                ctx.drawImage(SPARK, sx(ax + (bx - ax) * p.t) - ps / 2, sy(ay + (by - ay) * p.t) - ps / 2, ps, ps);
+            }
+            ctx.globalCompositeOperation = 'source-over';
+        }
+
+        /* Loom band */
+        if (S.loom) {
+            const lx0 = sx(COLX[0] - NW / 2 - 0.2);
+            const lx1 = sx(COLX[3] + NW / 2 + 0.2);
+            const ly = sy(LOOM[1]);
+            rr(lx0, ly - 0.16 * k, lx1 - lx0, 0.32 * k, 0.16 * k);
+            ctx.fillStyle = 'rgba(142,166,255,.12)';
+            ctx.fill();
+            ctx.lineWidth = Math.max(1, 0.03 * k);
+            ctx.strokeStyle = 'rgba(142,166,255,.6)';
+            ctx.stroke();
+            ctx.strokeStyle = 'rgba(142,166,255,.45)';
+            ctx.beginPath();
+            const step = 0.3 * k;
+            const shift = reduced ? 0 : (time * k * 0.6) % step;
+            for (let xx = lx0 + 0.2 * k - shift; xx < lx1 - 0.1 * k; xx += step) {
+                if (xx < lx0 + 0.1 * k) continue;
+                ctx.moveTo(xx, ly - 0.1 * k);
+                ctx.lineTo(xx + step * 0.5, ly + 0.1 * k);
+            }
+            ctx.stroke();
+            if (k > 14) label('Loom · steps run in parallel', sx(LOOM[0]), ly + 0.38 * k, clamp(0.17 * k, 8, 12), 'rgba(142,166,255,.9)', 500, MONO);
+        } else {
+            const o = has((it) => it.id === 'loom');
+            if (o) socket(LOOM[0], LOOM[1], 2.6, 0.95, k, 'Loom', o.cost, () => tryBuild((at) => at[0] === 'loom'));
+        }
+
+        /* Wires */
+        const a = app();
+        const placed = (s) => S.nodes[s].map((n, r) => (n ? r : -1)).filter((r) => r >= 0);
+        wire(USERS[0] + 0.75, USERS[1], INBOX[0] - 0.7, INBOX[1], k, 0.35, S.shipped > 0);
+        const first = placed(0);
+        const startX = S.cond ? COND[0] + 0.32 : INBOX[0] + 0.7;
+        if (S.cond) wire(INBOX[0] + 0.7, 0, COND[0] - 0.32, 0, k, 0.55, true);
+        for (const r of first) wire(startX, 0, COLX[0] - NW / 2, ROWY[r], k, 0.55, true);
+        for (let s = 0; s < 3; s++) {
+            const from = placed(s);
+            const to = placed(s + 1);
+            for (const r1 of from) for (const r2 of to) wire(COLX[s] + NW / 2, ROWY[r1], COLX[s + 1] - NW / 2, ROWY[r2], k, 0.55, true);
+        }
+        for (const r of placed(3)) {
+            if (portrait) wire(COLX[3] + NW / 2, ROWY[r], a.x + a.w / 2 - 0.6, a.y - a.h / 2, k, 0.5, true);
+            else wire(COLX[3] + NW / 2, ROWY[r], a.x - a.w / 2, a.y, k, 0.5, true);
+        }
+
+        /* Users, or the genesis core that replaced them */
+        {
+            const x = sx(USERS[0]);
+            const y = sy(USERS[1]);
+            const r = 0.78 * k;
+            if (S.genesis) {
+                const g = ctx.createRadialGradient(x, y, 0, x, y, r * 2.6);
+                g.addColorStop(0, `rgba(142,166,255,${0.45 + 0.35 * S.coreFlash})`);
+                g.addColorStop(1, 'rgba(142,166,255,0)');
+                ctx.fillStyle = g;
+                ctx.fillRect(x - r * 2.6, y - r * 2.6, r * 5.2, r * 5.2);
+            }
+            ctx.beginPath();
+            ctx.arc(x, y, r, 0, 6.2832);
+            ctx.fillStyle = S.genesis ? NODE2 : NODE;
+            ctx.fill();
+            ctx.lineWidth = Math.max(1, 0.05 * k);
+            ctx.strokeStyle = S.genesis ? ACC : 'rgba(242,244,248,.7)';
+            ctx.stroke();
+            const px = clamp(0.24 * k, 8, 16);
+            if (S.genesis) {
+                label('Genesis', x, y - px * 0.4, px * 0.9, PAPER);
+                label('core', x, y + px * 0.55, px * 0.9, PAPER);
+            } else {
+                label(fmt(S.users), x, y - px * 0.25, px * 1.1, PAPER);
+                label('users', x, y + px * 0.6, px * 0.62, 'rgba(242,244,248,.7)', 500, MONO);
+            }
+            const o = has((it) => it.at[0] === 'users');
+            if (o) {
+                const afford = o.cost <= S.credits;
+                ctx.setLineDash([0.12 * k, 0.09 * k]);
+                ctx.beginPath();
+                ctx.arc(x, y, r + 0.22 * k, 0, 6.2832);
+                ctx.lineWidth = Math.max(1, 0.04 * k);
+                ctx.strokeStyle = afford ? `rgba(142,166,255,${0.5 + 0.5 * pulse()})` : 'rgba(242,244,248,.3)';
+                ctx.stroke();
+                ctx.setLineDash([]);
+                label(`${o.name} · ${fmt(o.cost)} cr`, x, y + r + 0.5 * k, clamp(0.17 * k, 8, 12), afford ? ACC : 'rgba(242,244,248,.55)', 600, MONO);
+            }
+            hit(USERS[0], USERS[1], 1.8, 1.8, k, () => tryBuild((at) => at[0] === 'users'));
+        }
+
+        /* Inbox */
+        {
+            const x = sx(INBOX[0]);
+            const y = sy(INBOX[1]);
+            const w = 1.4 * k;
+            const h = 0.9 * k;
+            const can = !S.cond && S.inbox.length && S.nodes[0][0] && S.q[0].length < 3;
+            rr(x - w / 2, y - h / 2, w, h, 0.16 * k);
+            ctx.fillStyle = NODE;
+            ctx.fill();
+            ctx.lineWidth = Math.max(1, (can ? 0.07 : 0.04) * k);
+            ctx.strokeStyle = can ? `rgba(142,166,255,${0.5 + 0.5 * pulse()})` : 'rgba(242,244,248,.6)';
+            ctx.stroke();
+            const px = clamp(0.24 * k, 8, 16);
+            label('Inbox', x, y - px * 0.4, px, PAPER);
+            label(`${S.inbox.length}/${capacity()}${can ? ' · take' : ''}`, x, y + px * 0.55, px * 0.62, can ? ACC : 'rgba(242,244,248,.7)', 500, MONO);
+            hit(INBOX[0], INBOX[1], 1.4, 1.6, k, () => { if (can) { S.clicks++; take(); } });
+        }
+
+        /* Conductor */
+        if (S.cond) {
+            const x = sx(COND[0]);
+            const y = sy(COND[1]);
+            const r = 0.34 * k;
+            ctx.beginPath();
+            ctx.moveTo(x, y - r); ctx.lineTo(x + r, y); ctx.lineTo(x, y + r); ctx.lineTo(x - r, y); ctx.closePath();
+            ctx.fillStyle = NODE2;
+            ctx.fill();
+            ctx.lineWidth = Math.max(1, 0.04 * k);
+            ctx.strokeStyle = ACC;
+            ctx.stroke();
+            if (k > 16) label('Conductor', x, y + r + 0.22 * k, clamp(0.17 * k, 8, 12), ACC, 600, MONO);
+        } else {
+            const o = has((it) => it.id === 'cond');
+            if (o) socket(COND[0], COND[1] - 1.25, 1.45, 0.95, k, 'Conductor', o.cost, () => tryBuild((at) => at[0] === 'cond'));
+        }
+
+        /* Steps and their empty slots */
+        STAGES.forEach((st, s) => {
+            S.nodes[s].forEach((n, r) => {
+                if (!n) return;
+                const badge = off.some((it) => it.at[0] === 'node' && it.at[1] === s && r === 0 && it.cost <= S.credits);
+                drawNode(s, r, n, k, badge);
+            });
+            for (const it of off) {
+                if (it.at[0] !== 'slot' || it.at[1] !== s) continue;
+                const [wx, wy] = nodeAt(s, it.at[2]);
+                socket(wx, wy, NW, NH, k, it.at[2] ? `+ ${st.bot}` : st.name, it.cost, () => tryBuild((at) => at[0] === 'slot' && at[1] === s));
+            }
+            if (S.q[s].length > 1 && k > 12) label(`${S.q[s].length}`, sx(gapX(s)), sy(-0.52), clamp(0.18 * k, 8, 13), PAPER, 700, MONO);
+        });
+
+        drawApp(k);
+
+        /* Features in flight */
+        const fw = 0.34 * k;
+        const fh = 0.2 * k;
+        const card = (f, alpha) => {
+            ctx.globalAlpha = alpha;
+            rr(sx(f.x) - fw / 2, sy(f.y) - fh / 2, fw, fh, Math.min(3, fh / 3));
+            ctx.fillStyle = f.hot ? ACC : PAPER;
+            ctx.fill();
+            ctx.globalAlpha = 1;
+        };
+        S.inbox.slice(0, 6).forEach((f) => card(f, 0.95));
+        S.q.forEach((q) => q.slice(0, 4).forEach((f) => card(f, 0.95)));
+        S.flying.forEach((f) => card(f, 0.9));
+
+        /* Self-building sparks */
+        ctx.globalCompositeOperation = 'lighter';
+        for (const p of S.sparks) {
+            const e = 1 - (1 - p.t) ** 2;
+            const x = p.x0 + (p.x1 - p.x0) * e;
+            const y = p.y0 + (p.y1 - p.y0) * e - Math.sin(p.t * Math.PI) * 1.6;
+            const ps = Math.max(14, 0.9 * k);
+            ctx.drawImage(SPARK, sx(x) - ps / 2, sy(y) - ps / 2, ps, ps);
+        }
+        ctx.globalCompositeOperation = 'source-over';
+
+        for (const r of S.rings) {
+            const p = r.t / (r.big ? 1.6 : 0.7);
+            ctx.lineWidth = Math.max(1, 0.05 * k);
+            ctx.strokeStyle = `rgba(142,166,255,${(1 - p) * 0.8})`;
+            ctx.beginPath();
+            ctx.arc(sx(r.x), sy(r.y), r.big ? p * Math.max(W, H) * 0.6 : (0.5 + p * 1.4) * k, 0, 6.2832);
+            ctx.stroke();
+        }
+        for (const f of S.floaters) {
+            ctx.globalAlpha = clamp(f.life * 1.5, 0, 1);
+            label(f.text, sx(f.x), sy(f.y), clamp((f.strong ? 0.3 : 0.2) * k, 9, f.strong ? 20 : 13), f.strong ? ACC : PAPER, f.strong ? 800 : 500, f.strong ? undefined : MONO);
+        }
+        ctx.globalAlpha = 1;
+    };
+
+    /* Loop and wiring */
+    const frame = (t) => {
+        const dt = Math.min(0.05, (t - last) / 1000 || 0);
+        last = t;
+        update(dt);
+        S.offers = offers();
+        draw();
+        raf = requestAnimationFrame(frame);
+    };
+    const measure = () => {
+        const c = canvas.getBoundingClientRect();
+        dpr = Math.min(2, devicePixelRatio || 1);
+        W = Math.max(1, c.width);
+        H = Math.max(1, c.height);
+        canvas.width = Math.round(W * dpr);
+        canvas.height = Math.round(H * dpr);
+        const st = ui.stats?.getBoundingClientRect();
+        const dk = ui.dock?.getBoundingClientRect();
+        const sh = ui.aside?.getBoundingClientRect();
+        const side = sh && sh.width && sh.left - c.left > W * 0.5;
+        region = {
+            x0: 12,
+            x1: side ? sh.left - c.left - 12 : W - 12,
+            y0: st ? st.bottom - c.top + 10 : 12,
+            y1: (dk ? dk.top : side ? c.bottom : sh?.top ?? c.bottom) - c.top - 10,
+        };
+        if (!side && sh && sh.width) region.y1 = Math.min(region.y1, sh.top - c.top - 10);
+        portrait = (region.x1 - region.x0) / Math.max(1, region.y1 - region.y0) < 1.45;
+        const [x0, y0, x1, y1] = bounds();
+        if (S && S.bloomAt < 0) Object.assign(view, { x: (x0 + x1) / 2, y: (y0 + y1) / 2, w: x1 - x0, h: y1 - y0 });
+    };
+    const run = () => {
+        cancelAnimationFrame(raf);
+        last = performance.now();
+        raf = requestAnimationFrame(frame);
+    };
+    const reset = () => {
+        S = fresh();
+        time = 0;
+        bannerT = 0;
+        ui.banner?.classList.remove('show');
+        measure();
+        syncUi(true);
+    };
+    const start = () => { reset(); run(); };
+    const stop = () => { cancelAnimationFrame(raf); raf = 0; };
+
+    dialog.addEventListener('game:start', start);
+    dialog.addEventListener('close', stop);
+    document.addEventListener('visibilitychange', () => {
+        if (!dialog.open) return;
+        if (document.hidden) stop(); else run();
+    });
+    addEventListener('resize', () => { if (dialog.open) measure(); });
+    canvas.addEventListener('click', (e) => {
+        if (!S) return;
+        const c = canvas.getBoundingClientRect();
+        const x = e.clientX - c.left;
+        const y = e.clientY - c.top;
+        for (let i = hits.length - 1; i >= 0; i--) {
+            const h = hits[i];
+            if (x >= h.x0 && x <= h.x1 && y >= h.y0 && y <= h.y1) { h.fn(); syncUi(false); return; }
+        }
+    });
+    ui.act?.addEventListener('click', () => {
+        if (!S) return;
+        task()?.run();
+        syncUi(false);
+    });
+    ui.restart?.addEventListener('click', reset);
+    dialog.factoryDebug = {
+        give: (n) => { S.credits += n; },
+        offers: () => offers().map((it) => ({ id: it.id, cost: it.cost })),
+        buy: (id) => buy(id),
+        act: () => { const t = task(); if (t) t.run(); return t ? t.label : null; },
+        ff(seconds) { for (let i = 0; i < seconds * 30; i++) update(1 / 30); },
+        info: () => ({ credits: Math.floor(S.credits), users: S.users, shipped: S.shipped, clicks: S.clicks, inbox: S.inbox.length, queues: S.q.map((q) => q.length),
+            nodes: S.nodes.map((c) => c.map((n) => (n ? (n.auto ? 'bot' : 'you') : '-')).join('')), lvl: [...S.lvl], cond: S.cond, loom: S.loom,
+            genesis: S.genesis, self: S.self, blocks: S.blocks.length, broken: S.blocks.filter((b) => b.broken).length, gen: S.gen.length, finale: S.finale }),
+    };
+})();
