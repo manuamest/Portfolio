@@ -144,12 +144,12 @@ main > .hero { position: relative; height: 100svh; min-height: 620px; padding: 0
 .pitch { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; }
 .hero-shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(0deg, var(--ink) 0%, rgba(5, 7, 13, .82) 20%, rgba(5, 7, 13, 0) 52%), linear-gradient(180deg, rgba(5, 7, 13, .7) 0, rgba(5, 7, 13, 0) 150px); }
 .hud { position: absolute; left: var(--pad); top: 84px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; pointer-events: none; }
-.hud .live { padding: 7px 12px; border-radius: 999px; background: rgba(5, 7, 13, .6); }
-.telemetry { display: flex; gap: 18px; padding: 7px 14px; border-radius: 999px; background: rgba(5, 7, 13, .6); font: 500 13px var(--mono); }
+.hud .live { padding: 7px 12px; border-radius: 999px; background: rgba(5, 7, 13, .92); }
+.telemetry { display: flex; gap: 18px; padding: 7px 14px; border-radius: 999px; background: rgba(5, 7, 13, .92); font: 500 13px var(--mono); }
 .telemetry div { display: flex; gap: 7px; }
 .telemetry dt { color: rgba(241, 239, 231, .6); }
 .telemetry dd { min-width: 6ch; color: var(--volt); }
-.radar-card { position: absolute; right: var(--pad); top: 84px; width: min(250px, 30vw); padding: 12px; border-radius: 16px; background: rgba(5, 7, 13, .9); border: 1px solid rgba(241, 239, 231, .16); pointer-events: none; }
+.radar-card { position: absolute; right: var(--pad); top: 84px; width: min(250px, 30vw); padding: 12px; border-radius: 16px; background: rgba(5, 7, 13, .94); border: 1px solid rgba(241, 239, 231, .16); pointer-events: none; }
 .radar-card canvas { width: 100%; height: auto; }
 .radar-card p { margin-top: 8px; font-size: 13.5px; line-height: 1.4; color: rgba(241, 239, 231, .75); }
 .radar-card b { color: var(--volt); font-weight: 700; }

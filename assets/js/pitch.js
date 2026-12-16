@@ -54,7 +54,9 @@
             b.fx = fx; b.fy = fy; b.fz = fz;
             b.rx = rx; b.ry = ry;
             b.ux = ry * fz; b.uy = -rx * fz; b.uz = rx * fy - ry * fx;
-            F = (Math.max(W, H * 1.15) / 2) / Math.tan(cam.fov / 2);
+            /* Frame by height on wide screens so short laptops still see both touchlines. */
+            const span = W > H * 1.05 ? clamp(H * 1.45, W * 0.66, W * 1.05) : H * 1.15;
+            F = (span / 2) / Math.tan(cam.fov / 2);
         };
 
         const project = (x, y, z = 0) => {
