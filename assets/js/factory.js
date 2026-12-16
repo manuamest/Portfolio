@@ -665,21 +665,25 @@
             ctx.stroke();
             ctx.globalAlpha = 1;
         }
-        const px = clamp(0.24 * k, 8, 16);
-        const title = fit(n.auto ? st.bot : st.name, px, w - 8);
+        const px0 = clamp(0.24 * k, 8, 16);
+        /* shrink a long name a little before cutting it */
+        const name = n.auto ? st.bot : st.name;
+        ctx.font = `800 ${px0}px Archivo, system-ui, sans-serif`;
+        const px = Math.max(px0 * 0.8, Math.min(px0, (px0 * (w - 8)) / ctx.measureText(name).width));
+        const title = fit(name, px, w - 8);
         const sub = n.auto ? `bot · lvl ${S.lvl[s]}` : f ? 'you · click' : 'you';
-        label(title, x, y - px * 0.45, px, PAPER);
-        label(sub, x, y + px * 0.5, px * 0.62, n.auto ? ACC : 'rgba(242,244,248,.7)', 500, MONO);
+        label(title, x, y - px0 * 0.45, px, PAPER);
+        label(sub, x, y + px0 * 0.5, px0 * 0.62, n.auto ? ACC : 'rgba(242,244,248,.7)', 500, MONO);
         if (f && !n.auto) {
             ctx.save();
             ctx.beginPath();
             ctx.rect(x - w / 2, y - h / 2, w * clamp(f.prog, 0, 1), h);
             ctx.clip();
-            label(title, x, y - px * 0.45, px, NODE);
-            label(sub, x, y + px * 0.5, px * 0.62, NODE, 500, MONO);
+            label(title, x, y - px0 * 0.45, px, NODE);
+            label(sub, x, y + px0 * 0.5, px0 * 0.62, NODE, 500, MONO);
             ctx.restore();
         }
-        if (f && k > 26) label(fit(f.name, px * 0.62, w + 0.6 * k, 500, MONO), x, y + h / 2 + px * 0.75, px * 0.62, 'rgba(242,244,248,.75)', 500, MONO);
+        if (f && k > 26) label(fit(f.name, px0 * 0.62, w + 0.6 * k, 500, MONO), x, y + h / 2 + px0 * 0.75, px0 * 0.62, 'rgba(242,244,248,.75)', 500, MONO);
         if (badge) {
             const bx = x + w / 2 - 2;
             const by = y - h / 2 + 2;
