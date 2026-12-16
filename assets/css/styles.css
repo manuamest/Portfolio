@@ -248,8 +248,8 @@ main > .hero { position: relative; padding: 0; overflow: hidden; background: var
 .facts li { padding: 7px 13px; border-radius: 999px; border: 1px solid rgba(241, 239, 231, .26); background: rgba(5, 7, 13, .6); font: 500 13px var(--mono); white-space: nowrap; }
 .facts b { color: var(--flame); font-weight: 500; margin-right: 4px; }
 .hero-cta { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-.hero-me { align-self: end; justify-self: center; width: min(100%, 76svh, 660px); }
-.hero-me img { width: 100%; filter: drop-shadow(0 -6px 22px rgba(255, 74, 46, .22)); }
+.hero-me { align-self: end; justify-self: center; width: min(100%, 62svh, 540px); }
+.hero-me img { width: 100%; filter: drop-shadow(0 -6px 22px rgba(255, 74, 46, .22)); -webkit-mask-image: radial-gradient(115% 100% at 50% 22%, #000 60%, transparent 78%); mask-image: radial-gradient(115% 100% at 50% 22%, #000 60%, transparent 78%); }
 .js .hero-me img { animation: rise 1.3s var(--ease) both; }
 @keyframes rise { from { opacity: 0; transform: translateY(46px) scale(.96); } }
 
@@ -448,7 +448,6 @@ dialog.arcade::backdrop { background: #03040a; }
     #nav a { font-size: 20px; padding: 12px 16px; }
     .hero-grid { grid-template-columns: minmax(0, 1fr); min-height: 0; padding-top: 72px; }
     .hero-me { order: -1; width: min(74vw, 40svh, 420px); }
-    .hero-me img { -webkit-mask-image: linear-gradient(#000 72%, transparent); mask-image: linear-gradient(#000 72%, transparent); }
     .hero-copy { margin-top: -44px; padding-bottom: 34px; gap: 14px; }
     .name { font-size: 19vw; }
     .who { grid-template-columns: minmax(0, 1fr); }

@@ -26,7 +26,7 @@ npx --yes lighthouse http://127.0.0.1:4173/ --quiet \
 
 ## Design Direction (decided with the owner)
 
-- The first screen is about who he is: cut-out portrait (`assets/img/profile-cutout.webp`), name, one-line claim and proof chips. It must never present a team project as if it were his alone; work he was part of lives in Experience, worded as team work.
+- The first screen is about who he is: cut-out portrait (`assets/img/profile-cutout.webp`, from a selfie he supplied, background removed and faded out at the shoulders), name, one-line claim and proof chips. It must never present a team project as if it were his alone; work he was part of lives in Experience, worded as team work.
 - Palette: ink `#05070d`, paper `#f1efe7` and one accent, flame `#ff4a2e`. No other accent colours on the page (green, gold and cobalt were tried and rejected as too many colours). Team colours inside the CINFO match are game content and stay.
 - Space theme kept quiet: a starfield and an orbital sunrise behind the portrait (`cosmos.js`). A particle galaxy was tried and rejected as cheap-looking. Spirals and escalating scale show up in the DEUS game. The owner's favourite anime is an inspiration for that mood only; do not reproduce its characters, logo or art. The hero kicker is a deliberate wink at it and that is as far as it goes.
 - No cursor-following effects and no detection boxes over the portrait: both were tried and rejected.
