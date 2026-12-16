@@ -137,6 +137,28 @@
             dialog.dispatchEvent(new CustomEvent('game:start'));
         });
     });
+    /* Game covers: a short muted reel plays only while a mouse hovers the cover.
+       Nothing is downloaded until then, and never on touch or with reduced motion. */
+    const canReel = matchMedia('(hover: hover) and (pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (canReel) {
+        document.querySelectorAll('.poster').forEach((btn) => {
+            const reel = btn.querySelector('.poster-reel');
+            if (!reel) return;
+            let want = false;
+            reel.addEventListener('playing', () => { if (want) btn.classList.add('reel-on'); });
+            btn.addEventListener('pointerenter', () => {
+                want = true;
+                if (!reel.src) { reel.src = reel.dataset.src; reel.load(); }
+                reel.play().catch(() => {});
+            });
+            btn.addEventListener('pointerleave', () => {
+                want = false;
+                btn.classList.remove('reel-on');
+                reel.pause();
+            });
+            btn.addEventListener('click', () => { want = false; btn.classList.remove('reel-on'); reel.pause(); });
+        });
+    }
     document.querySelectorAll('dialog.arcade').forEach((dialog) => {
         dialog.querySelector('[data-close]')?.addEventListener('click', () => dialog.close());
     });
