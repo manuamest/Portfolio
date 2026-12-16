@@ -28,8 +28,8 @@
         const U = 29;
         const TOL = 16; /* cm the centre of gravity may sit off the middle */
         const PAPER = '#f1efe7';
-        const GOLD = '#ffc43d';
-        const CORAL = '#ff5a4f';
+        const GOLD = '#f1efe7';
+        const CORAL = '#ff4a2e';
         const SHAPES = [[2, 2], [2, 1], [1, 1], [3, 2], [2, 2], [2, 1], [3, 1]];
 
         const iso = (x, y, z = 0) => [OX + (x - y) * A, OY + (x + y) * B - z * U];
@@ -40,7 +40,7 @@
             const f = (v) => Math.round(v * k);
             return `rgb(${f(n >> 16)}, ${f((n >> 8) & 255)}, ${f(n & 255)})`;
         };
-        const tone = (kg) => (kg >= 8 ? '#3d5cff' : kg >= 4 ? '#9db7ff' : PAPER);
+        const tone = (kg) => (kg >= 8 ? '#8f8b82' : kg >= 4 ? '#c9c5bb' : PAPER);
 
         let planner = true;
         let heavyNext = false;
@@ -250,12 +250,12 @@
         const drawBelt = () => {
             const y0 = 5.1;
             const y1 = 7.5;
-            cuboid(-9, y0, 0, 9.9, y1 - y0, 0.55, '#1a2350');
+            cuboid(-9, y0, 0, 9.9, y1 - y0, 0.55, '#1b1e27');
             ctx.save();
             ctx.beginPath();
             [iso(-9, y0, 0.55), iso(0.9, y0, 0.55), iso(0.9, y1, 0.55), iso(-9, y1, 0.55)].forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
             ctx.clip();
-            ctx.strokeStyle = 'rgba(157, 183, 255, 0.28)';
+            ctx.strokeStyle = 'rgba(241, 239, 231, 0.16)';
             ctx.lineWidth = 2;
             const shift = (conveyor * 1.6) % 0.8;
             for (let x = -9 + shift; x < 0.9; x += 0.8) {
@@ -272,7 +272,7 @@
             const end = iso(grip[0], grip[1], grip[2]);
             const wrist = [end[0], end[1] - 22];
             /* pedestal */
-            ctx.fillStyle = '#1a2350';
+            ctx.fillStyle = '#1b1e27';
             ctx.strokeStyle = 'rgba(5, 7, 13, 0.6)';
             ctx.beginPath();
             ctx.ellipse(base[0], base[1], 30, 14, 0, 0, Math.PI * 2);

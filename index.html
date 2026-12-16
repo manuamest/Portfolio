@@ -110,7 +110,7 @@
                 <div class="job-play">
                     <button class="poster" type="button" data-game="game-deus">
                         <img src="assets/img/game-deus.webp" width="1280" height="800" alt="" loading="lazy" decoding="async">
-                        <span class="poster-cta"><i><svg aria-hidden="true"><use href="#i-play"/></svg></i><span><b>Play: The app that builds itself</b><small>About a minute. Thirteen clicks, then it stops needing you.</small></span></span>
+                        <span class="poster-cta"><i><svg aria-hidden="true"><use href="#i-play"/></svg></i><span><b>Play: The app that builds itself</b><small>An incremental: automate it piece by piece until it grows by itself.</small></span></span>
                     </button>
                     <p class="fine">A toy I wrote for this page to explain the idea. It is not the product.</p>
                 </div>
@@ -161,7 +161,7 @@
             </ul>
         </section>
 
-        <section class="wins scene-blue" id="wins">
+        <section class="wins scene-ink" id="wins">
             <header class="wins-head">
                 <p class="x3" aria-hidden="true">3×</p>
                 <div>
@@ -382,23 +382,21 @@
             </div>
         </div>
         <div class="factory">
-            <canvas id="factory" role="img" aria-label="A flow of four steps, spec, code, test and ship, that grows into a spiral of parallel agents as you install modules"></canvas>
-            <ol class="f-mods" id="f-mods" aria-label="Modules">
-                <li>Code factory</li><li>Flow engine</li><li>Use-case factory</li><li>Orchestrator</li><li>Checkpoints</li><li>Self-build</li>
-            </ol>
+            <canvas id="factory" role="img" aria-label="A pipeline of four steps, spec, code, test and ship, that you automate piece by piece until it grows into a spiral of flows designed by the system itself"></canvas>
             <dl class="f-stats">
-                <div><dt>Use cases shipped</dt><dd id="f-shipped">0</dd></div>
-                <div><dt>Your clicks</dt><dd id="f-clicks">0</dd></div>
-                <div class="f-self"><dt>Builds itself</dt><dd><span id="f-self">0</span>%</dd><i><b id="f-bar"></b></i></div>
+                <div><dt>Credits</dt><dd id="f-credits">0</dd></div>
+                <div><dt>Per second</dt><dd id="f-rate">0</dd></div>
+                <div><dt>Use cases</dt><dd id="f-shipped">0</dd></div>
+                <div><dt>Hands-free</dt><dd><span id="f-self">0</span>%</dd></div>
             </dl>
+            <aside class="f-shop" aria-label="What to build next">
+                <p class="f-shop-title">Build the factory</p>
+                <div class="f-list" id="f-shop"></div>
+            </aside>
             <div class="m-banner" id="f-banner"></div>
             <div class="f-dock">
                 <p class="f-say" id="f-say" aria-live="polite"></p>
-                <div class="f-btns">
-                    <button class="f-act" id="f-act" type="button">Write the spec</button>
-                    <button class="f-install" id="f-install" type="button" hidden>Install the code factory</button>
-                    <button class="f-crash" id="f-crash" type="button" hidden>Crash an agent</button>
-                </div>
+                <button class="f-act" id="f-act" type="button">Write the spec</button>
             </div>
         </div>
     </dialog>
