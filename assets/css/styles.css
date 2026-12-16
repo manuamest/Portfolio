@@ -431,9 +431,9 @@ dialog.arcade::backdrop { background: #04060f; }
 .m-ticker { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); margin: 0; padding: 8px 14px; max-width: calc(100% - 32px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
 .m-ticker:empty { display: none; }
 .m-radar { position: absolute; left: 16px; bottom: 16px; width: 210px; height: auto; border-radius: 10px; background: rgba(3, 4, 10, .88); }
-.m-kick { position: absolute; left: 50%; bottom: 70px; transform: translateX(-50%); min-height: 56px; padding: 0 30px; border: 0; border-radius: 999px; background: var(--navy); color: var(--on-navy); font: 800 18px var(--sans); cursor: pointer; white-space: nowrap; box-shadow: 0 0 0 0 rgb(var(--glow-rgb) / .6); animation: ping 1.8s infinite; }
+.m-kick { position: absolute; left: 50%; bottom: 70px; transform: translateX(-50%); min-height: 56px; padding: 0 30px; border: 0; border-radius: 999px; background: var(--navy); color: var(--on-navy); font: 800 18px var(--sans); cursor: pointer; white-space: nowrap; box-shadow: 0 0 0 0 rgb(var(--glow-rgb) / .6); animation: halo 1.8s infinite; }
 .m-kick[hidden] { display: none; }
-@keyframes ping { 70%, 100% { box-shadow: 0 0 0 22px rgb(var(--glow-rgb) / 0); } }
+@keyframes halo { 0% { box-shadow: 0 0 0 0 rgb(var(--glow-rgb) / .6); } 70%, 100% { box-shadow: 0 0 0 22px rgb(var(--glow-rgb) / 0); } }
 .m-banner { position: absolute; left: 50%; top: 30%; transform: translate(-50%, -50%) scale(.8); opacity: 0; pointer-events: none; text-align: center; transition: opacity .25s, transform .35s var(--ease); }
 .m-banner.show { opacity: 1; transform: translate(-50%, -50%); }
 .m-banner b { display: block; font: 900 clamp(44px, 9vw, 124px)/.9 var(--sans); font-stretch: 125%; letter-spacing: -0.04em; text-transform: uppercase; text-shadow: 0 6px 0 rgba(0, 0, 0, .4); white-space: nowrap; }
@@ -471,7 +471,7 @@ dialog.arcade::backdrop { background: #04060f; }
 .f-item:focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
 .f-name { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
 .f-name b { font: 800 15.5px/1.2 var(--sans); }
-.f-name i { font: 500 12px var(--mono); font-style: normal; color: rgb(var(--paper-rgb) / .58); }
+.f-name i { font: 500 12px var(--mono); font-style: normal; color: rgb(var(--paper-rgb) / .58); white-space: nowrap; flex: none; }
 .f-item small { font-size: 13px; line-height: 1.35; color: rgb(var(--paper-rgb) / .7); }
 .f-cost { font: 500 12.5px var(--mono); color: var(--acc); }
 .f-item:disabled .f-cost { color: rgb(var(--paper-rgb) / .7); }
@@ -479,7 +479,7 @@ dialog.arcade::backdrop { background: #04060f; }
 .f-item.nudge { animation: nudge .5s; }
 .f-empty { margin: 4px 2px; font-size: 13.5px; line-height: 1.4; color: rgb(var(--paper-rgb) / .7); }
 @keyframes nudge { 25%, 75% { transform: translateX(-5px); } 50% { transform: translateX(5px); } }
-.f-big.ready { background: var(--navy); color: var(--on-navy); border-style: solid; animation: ping 1.8s infinite; }
+.f-big.ready { background: var(--navy); color: var(--on-navy); border-style: solid; animation: halo 1.8s infinite; }
 .f-big.ready small, .f-big.ready .f-cost, .f-big.ready .f-name i { color: var(--on-navy); }
 .factory .m-banner { width: max-content; max-width: 90vw; }
 .factory .m-banner b { font-size: clamp(30px, 5vw, 74px); color: var(--paper); white-space: normal; text-wrap: balance; }
@@ -585,9 +585,83 @@ dialog.arcade::backdrop { background: #04060f; }
     .edu { align-items: flex-start; }
 }
 
+/* Finish: the details that make it feel made by hand */
+p, li, dd { text-wrap: pretty; }
+html { scrollbar-color: rgb(var(--paper-rgb) / .28) var(--ink); }
+.stats strong, .kpis strong, .count { font-variant-numeric: tabular-nums; }
+
+/* Opening: the light rises, the name surfaces line by line, then the rest */
+.js .top { animation: drop .9s var(--ease) .55s both; }
+@keyframes drop { from { opacity: 0; transform: translateY(-24px); } }
+.js .name span { animation: surface 1.15s var(--ease) both; }
+.js .name span + span { animation-delay: .12s; }
+@keyframes surface { from { clip-path: inset(0 0 100% 0); transform: translateY(.42em); } to { clip-path: inset(-10% -5% -10% -5%); } }
+.js .kicker, .js .hero-lead, .js .facts li, .js .hero-cta > * { animation: up .9s var(--ease) both; }
+.js .kicker { animation-delay: .1s; }
+.js .hero-lead { animation-delay: .42s; }
+.js .facts li:nth-child(1) { animation-delay: .58s; }
+.js .facts li:nth-child(2) { animation-delay: .64s; }
+.js .facts li:nth-child(3) { animation-delay: .7s; }
+.js .hero-cta > :nth-child(1) { animation-delay: .78s; }
+.js .hero-cta > :nth-child(2) { animation-delay: .84s; }
+.js .hero-cta > :nth-child(3) { animation-delay: .9s; }
+.js .hero-cta > :nth-child(4) { animation-delay: .96s; }
+@keyframes up { from { opacity: 0; transform: translateY(18px); } }
+.js .hero-me img { animation-delay: .18s; animation-duration: 1.6s; }
+.js .led { animation: fade 1.2s ease 1s both; }
+@keyframes fade { from { opacity: 0; } }
+
+/* Leaving the hero: the portrait stays behind a little, the words drift up */
+@supports (animation-timeline: scroll()) {
+    .hero-me { animation: lag linear both; animation-timeline: scroll(root); animation-range: 0 100svh; }
+    .hero-copy { animation: drift linear both; animation-timeline: scroll(root); animation-range: 0 100svh; }
+    @keyframes lag { to { transform: translateY(14%); } }
+    @keyframes drift { to { transform: translateY(-10%); opacity: .2; } }
+    /* reading progress along the bottom of the header */
+    .top::after { content: ""; position: absolute; left: 26px; right: 26px; bottom: -1px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, rgb(var(--glow-rgb) / 0), var(--acc-ink)); transform-origin: left; animation: progress linear both; animation-timeline: scroll(root); }
+    @keyframes progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+}
+
+/* Navigation: one pill that slides to the section you are in */
+#nav { position: relative; isolation: isolate; }
+.nav-pill { position: absolute; left: 0; top: 0; z-index: -1; height: 100%; width: 0; border-radius: 999px; background: var(--paper); opacity: 0; transition: transform .55s var(--ease), width .55s var(--ease), opacity .3s; pointer-events: none; }
+@media (min-width: 961px) {
+    #nav.has-pill a.active { background: transparent; }
+    #nav.has-pill a { transition: color .35s; }
+}
+.theme svg { animation: twist .6s var(--ease); }
+@keyframes twist { from { opacity: 0; transform: rotate(-120deg) scale(.4); } }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) { z-index: 2; }
+
+/* Section titles: the serif word arrives a beat after the rest */
+.js .title em { opacity: 0; filter: blur(8px); transition: opacity .9s ease .35s, filter 1.1s var(--ease) .35s; }
+.js .title.in em { opacity: 1; filter: blur(0); }
+
+/* The LED strip fades into its edges */
+.led::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(90deg, #0b1330, rgb(11 19 48 / 0) 9%, rgb(11 19 48 / 0) 91%, #0b1330); }
+
+/* The surname rises letter by letter at the end of the page */
+.giant span { display: inline-block; }
+.js .giant span { transform: translateY(110%); transition: transform 1.2s var(--ease); transition-delay: calc(var(--i) * 55ms); }
+.js .giant.in span { transform: none; }
+
+/* Footer */
+.foot a { color: inherit; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+.foot a:hover { color: var(--paper); }
+.foot a svg { transform: rotate(-45deg); transition: transform .3s var(--ease); }
+.foot a:hover svg { transform: rotate(-45deg) translate(3px, -3px); }
+
+/* Games open out of their cover and fold back into it */
+dialog.arcade::backdrop { background: rgb(4 6 15 / .72); }
+dialog.arcade[open]::backdrop { animation: fade .5s ease both; }
+dialog.arcade.closing::backdrop { opacity: 0; transition: opacity .45s ease; }
+
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
     .js .reveal { opacity: 1; transform: none; }
     .js .secret.reveal { transform: rotate(-.7deg); }
     .js .title { font-stretch: 116%; opacity: 1; }
+    .js .title em { opacity: 1; filter: none; }
+    .js .giant span { transform: none; }
 }

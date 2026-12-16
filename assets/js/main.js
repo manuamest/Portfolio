@@ -16,10 +16,22 @@
         document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', t === 'light' ? '#f4f6fa' : '#070b19'));
         document.dispatchEvent(new CustomEvent('themechange', { detail: t }));
     };
-    themeBtn?.addEventListener('click', () => {
+    const flipTheme = () => {
         root.dataset.theme = currentTheme() === 'light' ? 'dark' : 'light';
         try { localStorage.setItem('theme', root.dataset.theme); } catch (e) { /* private mode */ }
         syncTheme();
+    };
+    /* The new theme spreads out from the switch like light over a horizon. */
+    themeBtn?.addEventListener('click', () => {
+        if (reduced || !document.startViewTransition) { flipTheme(); return; }
+        const r = themeBtn.getBoundingClientRect();
+        const x = r.left + r.width / 2;
+        const y = r.top + r.height / 2;
+        const end = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+        document.startViewTransition(flipTheme).ready.then(() => {
+            root.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${end}px at ${x}px ${y}px)`] },
+                { duration: 760, easing: 'cubic-bezier(.65, 0, .25, 1)', pseudoElement: '::view-transition-new(root)' });
+        }).catch(() => {});
     });
     systemLight.addEventListener('change', () => { if (!root.dataset.theme) syncTheme(); });
     syncTheme();
@@ -81,12 +93,27 @@
         if (e.key === 'Escape' && nav?.classList.contains('open')) { setMenu(false); menu?.focus(); }
     });
 
-    /* Active nav link. */
+    /* Active nav link, marked by one pill that slides between the links. */
     const links = [...document.querySelectorAll('#nav a')];
+    const pill = document.createElement('span');
+    pill.className = 'nav-pill';
+    pill.setAttribute('aria-hidden', 'true');
+    nav?.prepend(pill);
+    nav?.classList.add('has-pill');
+    const movePill = () => {
+        const on = links.find((l) => l.classList.contains('active'));
+        if (!on || innerWidth <= 960) { pill.style.opacity = '0'; return; }
+        pill.style.width = `${on.offsetWidth}px`;
+        pill.style.transform = `translateX(${on.offsetLeft}px)`;
+        pill.style.opacity = '1';
+    };
+    addEventListener('resize', movePill);
+    document.fonts?.ready.then(movePill);
     const sectionObserver = new IntersectionObserver((entries) => {
         entries.forEach((entry) => {
             if (entry.isIntersecting) links.forEach((l) => l.classList.toggle('active', l.getAttribute('href') === `#${entry.target.id}`));
         });
+        movePill();
     }, { rootMargin: '-45% 0px -50%' });
     document.querySelectorAll('main section[id]').forEach((s) => sectionObserver.observe(s));
 
@@ -112,7 +139,15 @@
             obs.unobserve(entry.target);
         });
     }, { threshold: 0.15, rootMargin: '0px 0px -40px' });
-    document.querySelectorAll('.reveal, .title').forEach((el) => revealObserver.observe(el));
+    if (giant) {
+        giant.replaceChildren(...[...giant.textContent].map((ch, i) => {
+            const span = document.createElement('span');
+            span.textContent = ch;
+            span.style.setProperty('--i', i);
+            return span;
+        }));
+    }
+    document.querySelectorAll('.reveal, .title, .giant').forEach((el) => revealObserver.observe(el));
 
     /* The win cards pile up like a deck, but only when each one fits on screen. */
     const deck = document.querySelector('.deck');
@@ -147,15 +182,41 @@
         });
     });
 
-    /* Games: each one opens in a full-screen dialog and only runs while it is open. */
+    /* Games: each one opens in a full-screen dialog and only runs while it is open.
+       Each one grows out of its cover and folds back into it when closed. */
+    const coverInset = (btn) => {
+        const r = btn.getBoundingClientRect();
+        const radius = parseFloat(getComputedStyle(btn).borderRadius) || 0;
+        return `inset(${r.top}px ${innerWidth - r.right}px ${innerHeight - r.bottom}px ${r.left}px round ${radius}px)`;
+    };
+    const unfold = 'cubic-bezier(.7, 0, .2, 1)';
     document.querySelectorAll('[data-game]').forEach((btn) => {
         btn.addEventListener('click', () => {
             const dialog = document.getElementById(btn.dataset.game);
             if (!dialog?.showModal || dialog.open) return;
+            dialog.opener = btn;
             dialog.showModal();
             dialog.dispatchEvent(new CustomEvent('game:start'));
+            if (reduced) return;
+            dialog.animate({ clipPath: [coverInset(btn), 'inset(0px 0px 0px 0px round 0px)'] }, { duration: 680, easing: unfold });
+            dialog.querySelectorAll('.arcade-bar, .arcade-bar ~ *').forEach((el, i) => el.animate(
+                [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }],
+                { duration: 520, delay: 280 + i * 70, easing: 'cubic-bezier(.2, .7, .2, 1)', fill: 'backwards' },
+            ));
         });
     });
+    const shut = (dialog) => {
+        if (!dialog.open || dialog.classList.contains('closing')) return;
+        const btn = dialog.opener;
+        const r = btn?.getBoundingClientRect();
+        if (reduced || !r || r.bottom < 0 || r.top > innerHeight) { dialog.close(); return; }
+        dialog.classList.add('closing');
+        dialog.animate({ clipPath: ['inset(0px 0px 0px 0px round 0px)', coverInset(btn)], opacity: [1, 1, 0] },
+            { duration: 560, easing: unfold }).finished.then(() => {
+            dialog.classList.remove('closing');
+            dialog.close();
+        });
+    };
     /* Game covers: a short muted reel plays only while a mouse hovers the cover.
        Nothing is downloaded until then, and never on touch or with reduced motion. */
     const canReel = matchMedia('(hover: hover) and (pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -179,7 +240,8 @@
         });
     }
     document.querySelectorAll('dialog.arcade').forEach((dialog) => {
-        dialog.querySelector('[data-close]')?.addEventListener('click', () => dialog.close());
+        dialog.querySelector('[data-close]')?.addEventListener('click', () => shut(dialog));
+        dialog.addEventListener('cancel', (e) => { e.preventDefault(); shut(dialog); });
     });
 
     /* Top secret: the only answer is no. */
