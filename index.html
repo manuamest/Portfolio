@@ -399,7 +399,7 @@
 
     <dialog class="arcade" id="game-deus" aria-labelledby="gd-title">
         <div class="arcade-bar">
-            <p class="arcade-title" id="gd-title"><b>The app that builds itself</b><span>Toy version of what I work on at DEUS</span></p>
+            <p class="arcade-title" id="gd-title"><b>The app that <strong>builds itself</strong></b><span>DEUS</span></p>
             <div class="arcade-ctl">
                 <button id="f-restart" type="button">Start over</button>
                 <button type="button" data-close>Close</button>
@@ -414,7 +414,7 @@
                 <div><dt>Hands-free</dt><dd><span id="f-self">0</span>%</dd></div>
             </dl>
             <aside class="f-shop" aria-label="What to build next">
-                <p class="f-shop-title">Build your pipeline</p>
+                <h3 class="f-shop-title">Workshop</h3>
                 <div class="f-list" id="f-shop"></div>
             </aside>
             <div class="m-banner" id="f-banner"></div>
@@ -427,7 +427,7 @@
 
     <dialog class="arcade" id="game-cinfo" aria-labelledby="gc-title">
         <div class="arcade-bar">
-            <p class="arcade-title" id="gc-title"><b>The camera with no operator</b><span>Toy version of the sports-tracking work I was part of at CINFO</span></p>
+            <p class="arcade-title" id="gc-title"><b>The camera with no operator</b><span>CINFO</span></p>
             <div class="arcade-ctl">
                 <button id="m-cv" type="button" aria-pressed="false">Tracker view</button>
                 <button id="m-sound" type="button" aria-pressed="false">Sound off</button>
@@ -436,9 +436,9 @@
             </div>
         </div>
         <div class="match">
-            <canvas id="match" role="img" aria-label="A football match between a red and a blue team filmed by an automatic camera"></canvas>
+            <canvas id="match" role="img" aria-label="A football match between a red and a white team filmed by an automatic camera"></canvas>
             <p class="m-mode m-chip" id="m-mode">Auto</p>
-            <div class="m-score"><i class="red"></i>RED <span id="m-s0">0</span> – <span id="m-s1">0</span> BLU<i class="blu"></i><span class="clock" id="m-clock">0'</span></div>
+            <div class="m-score"><b class="red">RED</b><span id="m-s0">0</span><span id="m-s1">0</span><b class="wht">WHT</b><span class="clock" id="m-clock">0'</span></div>
             <div class="m-banner" id="m-banner"></div>
             <aside class="m-track" id="m-track" aria-label="Tracked player" hidden>
                 <header><span class="badge" id="m-badge">9</span><div><b id="m-who">Red 9</b><small id="m-status">Detecting…</small></div></header>
