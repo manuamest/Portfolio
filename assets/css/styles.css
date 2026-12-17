@@ -1,6 +1,9 @@
 @font-face { font-family: "Archivo"; font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; src: url("../fonts/archivo-latin-wdth.woff2") format("woff2"); }
 @font-face { font-family: "Instrument Serif"; font-style: italic; font-weight: 400; font-display: swap; src: url("../fonts/instrument-serif-latin-400-italic.woff2") format("woff2"); }
 @font-face { font-family: "JetBrains Mono"; font-weight: 500; font-display: swap; src: url("../fonts/jetbrains-mono-latin-500-normal.woff2") format("woff2"); }
+/* Only the games use these, so they load when a game opens. */
+@font-face { font-family: "Montserrat"; font-weight: 300 800; font-display: swap; src: url("../fonts/montserrat-latin-wght.woff2") format("woff2"); }
+@font-face { font-family: "Source Sans 3"; font-weight: 400 900; font-display: swap; src: url("../fonts/source-sans-3-latin-wght.woff2") format("woff2"); }
 
 :root {
     --on-navy: #f4f6fa;
@@ -716,8 +719,8 @@ dialog.arcade.closing::backdrop { opacity: 0; transition: opacity .45s; }
     text-shadow: 0 3px 0 var(--ink), 0 0 16px var(--ink);
 }
 .m-banner span { display: inline-block; margin-top: 8px; padding: 8px 14px; background: var(--ink); font: 500 13px/1.45 var(--mono); }
-.m-banner.red b { color: #ff6156; }
-.m-banner.blue b { color: #9ab6ff; }
+.m-banner.red b { color: #ff4a4f; }
+.m-banner.white b { color: #fff; }
 .m-banner.cam b, .m-banner.replay b { font-size: clamp(28px, 4vw, 66px); }
 .m-banner.replay { left: var(--edge); top: 78px; transform: none; text-align: left; }
 .m-kick, .f-act {
@@ -794,6 +797,44 @@ dialog.arcade.closing::backdrop { opacity: 0; transition: opacity .45s; }
 .factory .m-banner { left: calc((100% - var(--shop)) / 2); top: 25%; max-width: calc(90% - var(--shop)); }
 .factory .m-banner b { font-size: clamp(27px, 4.5vw, 76px); }
 
+/* Each game wears its company's colours. DEUS: warm black, bronze and cream,
+   Montserrat light with bold accents, square edges and wide-tracked capitals. */
+#game-deus {
+    --ink: #0e0c0a;
+    --ink-rgb: 14 12 10;
+    --ink2: #1a1611;
+    --paper: #f3eee6;
+    --paper-rgb: 243 238 230;
+    --acc: #c8a470;
+    --navy: #8a6a3e;
+    --on-navy: #fff;
+    --steel: #d9cbb3;
+    --glow-rgb: 200 164 112;
+    --sans: "Montserrat", system-ui, sans-serif;
+    --mono: "Montserrat", system-ui, sans-serif;
+    --cut: none;
+}
+#game-deus::backdrop { background: rgb(14 12 10 / .88); }
+#game-deus .arcade-title b { font-weight: 300; font-size: clamp(15px, 1.6vw, 26px); letter-spacing: .04em; word-spacing: 0; }
+#game-deus .arcade-title b strong { font-weight: 700; }
+#game-deus .arcade-title span { padding: 7px 8px 7px 10px; border: 0; background: var(--navy); color: #fff; font: 600 11px/1 var(--sans); letter-spacing: .32em; }
+#game-deus .arcade-ctl button { font: 500 12px var(--sans); text-transform: uppercase; letter-spacing: .16em; border: 1px solid rgb(var(--paper-rgb) / .5); }
+#game-deus .arcade-ctl [data-close] { border-color: var(--paper); color: var(--navy); }
+#game-deus .arcade-ctl [data-close]:hover { background: var(--acc); color: #fff; border-color: var(--acc); }
+#game-deus .f-stats dt { text-transform: uppercase; letter-spacing: .18em; font-size: 11px; }
+#game-deus .f-stats dd { font-weight: 300; letter-spacing: -.01em; }
+#game-deus .f-stats div:first-child dd { font-weight: 600; }
+#game-deus .f-shop-title { font: 300 22px/1.2 var(--sans); text-transform: uppercase; letter-spacing: .12em; }
+#game-deus .f-item.ready { background: rgb(var(--glow-rgb) / .09); }
+#game-deus .f-name b { font: 600 16px/1.2 var(--sans); }
+#game-deus .f-name i, #game-deus .f-cost { letter-spacing: .12em; font-size: 11px; }
+#game-deus .f-act { background: var(--paper); color: var(--navy); font: 600 14px/1 var(--sans); text-transform: uppercase; letter-spacing: .16em; }
+#game-deus .f-act::before { transform: none; width: .5em; height: .5em; border: 0; background: currentColor; }
+#game-deus .f-act:hover, #game-deus .f-act:focus-visible { background: var(--acc); color: #fff; outline-color: var(--paper); }
+#game-deus .m-banner b { font-weight: 300; letter-spacing: .02em; font-size: clamp(25px, 4vw, 64px); }
+#game-deus .m-banner b strong { font-weight: 800; }
+#game-deus .m-banner span { letter-spacing: .04em; font-weight: 500; }
+
 /* Leave the full instrument face to the self-building spiral. */
 .factory.autonomous { --shop: 0px; }
 .factory.autonomous .f-shop { display: none; }
@@ -815,8 +856,8 @@ dialog.arcade.closing::backdrop { opacity: 0; transition: opacity .45s; }
     font-variant-numeric: tabular-nums;
 }
 .m-score b, .m-score span { display: grid; place-items: center; padding-inline: 14px; height: 42px; }
-.m-score .red { border-left: 6px solid #ff3d2e; }
-.m-score .blu { border-right: 6px solid #2f6bff; }
+.m-score .red { border-left: 6px solid #e3262b; }
+.m-score .wht { border-right: 6px solid #f4f3f1; }
 .m-score span:not(.clock) { background: var(--paper); color: var(--ink); }
 .m-score span + span:not(.clock) { border-left: 1px solid var(--steel); }
 .m-score .clock { font: 500 14px var(--mono); background: var(--navy); min-width: 60px; }
@@ -847,6 +888,42 @@ dialog.arcade.closing::backdrop { opacity: 0; transition: opacity .45s; }
 .m-track canvas { width: 100%; }
 .m-track button { width: 100%; min-height: 40px; margin-top: 12px; background: var(--paper); color: var(--ink); font-size: 14px; font-weight: 650; }
 .m-track button:hover { background: var(--acc); }
+
+/* CINFO: charcoal, white and its red, Source Sans, pill-shaped controls. */
+#game-cinfo {
+    --ink: #2b2a29;
+    --ink-rgb: 43 42 41;
+    --ink2: #383635;
+    --paper: #fff;
+    --paper-rgb: 255 255 255;
+    --acc: #e3262b;
+    --navy: #e3262b;
+    --on-navy: #fff;
+    --steel: #c9c4c0;
+    --glow-rgb: 227 38 43;
+    --sans: "Source Sans 3", system-ui, sans-serif;
+    --mono: "Source Sans 3", system-ui, sans-serif;
+    --cut: none;
+}
+#game-cinfo::backdrop { background: rgb(29 28 27 / .88); }
+#game-cinfo .arcade-bar { background: #222120; }
+#game-cinfo .arcade-title b { font-weight: 700; font-size: clamp(17px, 1.8vw, 30px); letter-spacing: 0; text-transform: none; }
+#game-cinfo .arcade-title span { display: inline-flex; align-items: center; gap: 8px; border-color: rgb(255 255 255 / .2); color: #fff; font: 600 18px/1 var(--sans); text-transform: lowercase; letter-spacing: .04em; }
+#game-cinfo .arcade-title span::before { content: ""; width: 8px; height: 8px; border: 2.5px solid var(--acc); transform: rotate(45deg); }
+#game-cinfo .arcade-ctl button { border-radius: 999px; border: 2px solid rgb(255 255 255 / .75); font: 600 14px var(--sans); }
+#game-cinfo .arcade-ctl button:hover { color: #fff; border-color: var(--acc); }
+#game-cinfo .arcade-ctl [aria-pressed="true"] { background: var(--acc); border-color: var(--acc); color: #fff; }
+#game-cinfo .arcade-ctl [data-close] { background: #fff; color: var(--ink); border-color: #fff; }
+#game-cinfo .arcade-ctl [data-close]:hover { background: var(--acc); border-color: var(--acc); color: #fff; }
+#game-cinfo .m-kick { border-radius: 999px; background: var(--acc); color: #fff; font: 700 19px/1 var(--sans); text-transform: uppercase; letter-spacing: .02em; box-shadow: 0 6px 18px rgb(0 0 0 / .35); }
+#game-cinfo .m-kick::before { transform: rotate(45deg); width: .5em; height: .5em; border: .16em solid currentColor; }
+#game-cinfo .m-kick:hover, #game-cinfo .m-kick:focus-visible { background: #fff; color: var(--acc); outline-color: var(--acc); }
+#game-cinfo .m-score { font-weight: 700; }
+#game-cinfo .m-score .clock { font-weight: 600; }
+#game-cinfo .m-banner b { font-weight: 900; letter-spacing: -.01em; }
+#game-cinfo .m-track { border-radius: 6px; }
+#game-cinfo .m-track button { border-radius: 999px; }
+#game-cinfo .m-track button:hover { color: #fff; }
 
 @media (max-width: 960px) {
     .arcade-title span { display: none; }

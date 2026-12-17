@@ -27,11 +27,11 @@
         stats: box.querySelector('.f-stats'), shopTitle: box.querySelector('.f-shop-title'), dock: box.querySelector('.f-dock'), aside: box.querySelector('.f-shop'),
     };
 
-    const PAPER = '#f2f4f8';
-    const ACC = '#8ea6ff';
-    const NODE = '#0b1024';
-    const NODE2 = '#16204a';
-    const MONO = '"JetBrains Mono", ui-monospace, monospace';
+    const PAPER = '#f3eee6';
+    const ACC = '#c8a470';
+    const NODE = '#15120e';
+    const NODE2 = '#2a2219';
+    const MONO = 'Montserrat, system-ui, sans-serif';
     const STAGES = [
         { name: 'Spec', verb: 'Write the spec', bot: 'Spec writer', cost: 25,
             desc: 'A model that turns each request into a spec. Replaces you at Spec.', faster: 'Writes specs faster.' },
@@ -64,9 +64,9 @@
         c.width = c.height = 32;
         const g = c.getContext('2d');
         const grad = g.createRadialGradient(16, 16, 0, 16, 16, 16);
-        grad.addColorStop(0, 'rgba(240,245,255,1)');
-        grad.addColorStop(0.2, 'rgba(120,150,255,.9)');
-        grad.addColorStop(1, 'rgba(80,110,255,0)');
+        grad.addColorStop(0, 'rgba(250,244,232,1)');
+        grad.addColorStop(0.2, 'rgba(190,150,95,.9)');
+        grad.addColorStop(1, 'rgba(176,132,72,0)');
         g.fillStyle = grad;
         g.fillRect(0, 0, 32, 32);
         return c;
@@ -464,7 +464,10 @@
     let bannerT = 0;
     function banner(title, sub, hold) {
         if (!ui.banner) return;
-        ui.banner.innerHTML = `<b>${title}</b><span>${sub}</span>`;
+        /* DEUS headline style: light words, the last one bold */
+        const words = title.split(' ');
+        const last = words.pop();
+        ui.banner.innerHTML = `<b>${words.length ? `${words.join(' ')} ` : ''}<strong>${last}</strong></b><span>${sub}</span>`;
         ui.banner.classList.add('show');
         bannerT = hold;
     }
@@ -534,7 +537,13 @@
     let shopKey = '';
     function syncUi(force) {
         if (!S) return;
-        box.classList.toggle('autonomous', S.bloomAt >= 0);
+        /* the workshop folds away while the spiral grows, and comes back
+           once there are decisions to make again */
+        const auto = S.bloomAt >= 0 && !S.act3;
+        if (box.classList.contains('autonomous') !== auto) {
+            box.classList.toggle('autonomous', auto);
+            measure();
+        }
         if (ui.credits) ui.credits.textContent = fmt(S.credits);
         if (ui.users) ui.users.textContent = fmt(S.users);
         if (ui.shipped) ui.shipped.textContent = fmt(S.shipped);
@@ -766,14 +775,14 @@
         ctx.arcTo(x, y, x + w, y, r);
         ctx.closePath();
     };
-    const label = (str, x, y, px, color, weight = 800, font = 'Archivo, system-ui, sans-serif', align = 'center') => {
+    const label = (str, x, y, px, color, weight = 800, font = 'Montserrat, system-ui, sans-serif', align = 'center') => {
         ctx.font = `${weight} ${px}px ${font}`;
         ctx.fillStyle = color;
         ctx.textAlign = align;
         ctx.textBaseline = 'middle';
         ctx.fillText(str, x, y);
     };
-    const fit = (str, px, max, weight = 800, font = 'Archivo, system-ui, sans-serif') => {
+    const fit = (str, px, max, weight = 800, font = 'Montserrat, system-ui, sans-serif') => {
         ctx.font = `${weight} ${px}px ${font}`;
         if (ctx.measureText(str).width <= max) return str;
         let s = str;
@@ -789,10 +798,10 @@
         grid.height = canvas.height;
         const c = grid.getContext('2d');
         c.scale(dpr, dpr);
-        c.fillStyle = '#070b19';
+        c.fillStyle = '#0e0c0a';
         c.fillRect(0, 0, W, H);
         const pitch = W < 700 ? 22 : 32;
-        c.fillStyle = 'rgba(142,166,255,.32)';
+        c.fillStyle = 'rgba(200,164,112,.32)';
         for (let x = 0; x <= W; x += pitch) {
             for (let y = 0; y <= H; y += pitch) {
                 c.fillRect(x, y, 1.5, 1.5);
@@ -837,7 +846,7 @@
     }
 
     function modulePath(x, y, w, h) {
-        const notch = h * .18;
+        const notch = 0; /* DEUS draws square modules */
         ctx.beginPath();
         ctx.moveTo(x, y);
         ctx.lineTo(x + w, y);
@@ -854,13 +863,13 @@
         const w = NW * k;
         const h = NH * k;
         modulePath(x - w / 2, y - h / 2, w, h);
-        ctx.strokeStyle = 'rgba(142,166,255,.36)';
+        ctx.strokeStyle = 'rgba(200,164,112,.36)';
         ctx.lineWidth = 1;
         ctx.setLineDash([3, 4]);
         ctx.stroke();
         ctx.setLineDash([]);
-        glyph(stage, x, y - h * .15, h * .32, '#7081b6');
-        label(STAGES[stage].name, x, y + h * .22, clamp(k * .24, 10, 17), '#96a3c6', 600);
+        glyph(stage, x, y - h * .15, h * .32, '#8d7755');
+        label(STAGES[stage].name, x, y + h * .22, clamp(k * .24, 10, 17), '#bba98c', 600);
     }
 
     const wire = (ax, ay, bx, by, k, alpha, flow) => {
@@ -870,7 +879,7 @@
         const y2 = sy(by);
         const mx = (x1 + x2) / 2;
         ctx.lineWidth = Math.max(1, 0.035 * k);
-        ctx.strokeStyle = `rgba(142,166,255,${alpha})`;
+        ctx.strokeStyle = `rgba(200,164,112,${alpha})`;
         ctx.setLineDash(flow ? [0.14 * k, 0.12 * k] : []);
         ctx.lineDashOffset = reduced ? 0 : -time * k * 0.8;
         ctx.beginPath();
@@ -886,13 +895,13 @@
         const afford = cost <= S.credits;
         const width = w * k;
         const height = h * k;
-        const bg = afford ? '#8ea6ff' : NODE2;
-        const color = afford ? NODE : '#b2bee6';
+        const bg = afford ? '#c8a470' : NODE2;
+        const color = afford ? NODE : '#d9cbb3';
         modulePath(x - width / 2, y - height / 2, width, height);
         ctx.fillStyle = bg;
         ctx.fill();
         ctx.lineWidth = Math.max(1, .035 * k);
-        ctx.strokeStyle = afford ? PAPER : '#5a6fa7';
+        ctx.strokeStyle = afford ? PAPER : '#6f5a3d';
         ctx.stroke();
         if (afford) {
             ctx.fillStyle = PAPER;
@@ -915,9 +924,9 @@
         const waiting = !n.auto && f;
         const active = n.auto || waiting;
         const color = waiting ? NODE : PAPER;
-        const edge = active ? ACC : '#8492bd';
+        const edge = active ? ACC : '#9d8a6c';
         modulePath(x - w / 2, y - h / 2, w, h);
-        ctx.fillStyle = waiting ? PAPER : n.auto ? '#233f96' : NODE2;
+        ctx.fillStyle = waiting ? PAPER : n.auto ? '#8a6a3e' : NODE2;
         ctx.fill();
         ctx.strokeStyle = n.flash > 0 ? PAPER : edge;
         ctx.lineWidth = n.flash > 0 ? 2.5 : 1;
@@ -939,7 +948,7 @@
         const sub = n.auto ? 'LV ' + S.lvl[s] : f ? 'TAP' : 'MANUAL';
         if (h >= 28) label(sub, x, yTitle + px0 * .99, clamp(k * .16, 8, 12), color, 500, MONO);
         if (f) {
-            ctx.fillStyle = waiting ? '#233f96' : ACC;
+            ctx.fillStyle = waiting ? '#8a6a3e' : ACC;
             ctx.fillRect(x - w / 2, y + h / 2 - 4, (w - h * .18) * clamp(f.prog, 0, 1), 4);
             if (!portrait && k > 32) label(fit(f.name, px0 * .65, w + 10, 500, MONO), x, y + h / 2 + px0 * .72, px0 * .65, PAPER, 500, MONO);
         }
@@ -989,13 +998,13 @@
         const w = a.w * k;
         const h = a.h * k;
         modulePath(x, y, w, h);
-        ctx.fillStyle = '#0a0f22';
+        ctx.fillStyle = '#120f0c';
         ctx.fill();
         ctx.lineWidth = Math.max(1, 0.04 * k);
-        ctx.strokeStyle = 'rgba(242,244,248,.55)';
+        ctx.strokeStyle = 'rgba(243,238,230,.55)';
         ctx.stroke();
         const bar = .42 * k;
-        ctx.fillStyle = '#233f96';
+        ctx.fillStyle = '#8a6a3e';
         ctx.fillRect(x, y, w, bar);
         const px = clamp(k * .21, 8, 14);
         if (S.bloomAt < 0 && w > 77) label('APP     v0.' + S.blocks.length, x + .14 * k, y + bar / 2, px, PAPER, 500, MONO, 'left');
@@ -1011,13 +1020,13 @@
                 ctx.lineTo(cx, mid + size * .43);
                 ctx.lineTo(cx - size, mid);
                 ctx.closePath();
-                ctx.fillStyle = i === 0 ? '#233f96' : NODE2;
+                ctx.fillStyle = i === 0 ? '#8a6a3e' : NODE2;
                 ctx.fill();
                 ctx.strokeStyle = ACC;
                 ctx.lineWidth = 1;
                 ctx.stroke();
             }
-            if (w > 122) label('Awaiting first release', cx, cy + size * .92 + 6, clamp(.18 * k, 9, 15), '#b2bee6', 500, MONO);
+            if (w > 122) label('Awaiting first release', cx, cy + size * .92 + 6, clamp(.18 * k, 9, 15), '#d9cbb3', 500, MONO);
             return;
         }
         const L = blockLayout(S.blocks.length);
@@ -1029,7 +1038,7 @@
             const bw = R.w * k;
             const bh = R.h * k;
             modulePath(bx, by, bw, bh);
-            ctx.fillStyle = b.flash ? `rgba(142,166,255,${0.25 + 0.5 * b.flash})` : '#233f96';
+            ctx.fillStyle = b.flash ? `rgba(200,164,112,${0.25 + 0.5 * b.flash})` : '#8a6a3e';
             ctx.fill();
             if (b.broken) {
                 ctx.setLineDash([3, 3]);
@@ -1041,7 +1050,7 @@
                 continue;
             }
             if (bw < 16 || bh < 10) continue;
-            ctx.fillStyle = 'rgba(242,244,248,.55)';
+            ctx.fillStyle = 'rgba(243,238,230,.55)';
             const p = Math.max(2, bh * 0.18);
             const iw = bw - p * 2;
             const ih = bh - p * 2;
@@ -1052,9 +1061,9 @@
             else if (b.kind === 'chart') { for (let i = 0; i < 4; i++) { const hh = ih * [0.45, 0.8, 0.6, 1][i]; ctx.fillRect(ix + i * iw * 0.26, iy + ih - hh, iw * 0.18, hh); } }
             else if (b.kind === 'media') { ctx.beginPath(); ctx.arc(ix + ih / 2, iy + ih / 2, ih / 2, 0, 6.2832); ctx.fill(); ctx.fillRect(ix + ih + p, iy + ih * 0.2, iw - ih - p, ih * 0.2); ctx.fillRect(ix + ih + p, iy + ih * 0.6, (iw - ih - p) * 0.6, ih * 0.2); }
             else if (b.kind === 'bar') { ctx.fillRect(ix, iy + ih * 0.3, iw, ih * 0.4); }
-            else { rr(ix, iy + ih * 0.2, ih * 1.2, ih * 0.6, ih * 0.3); ctx.fill(); ctx.fillStyle = ACC; ctx.beginPath(); ctx.arc(ix + ih * 0.9, iy + ih / 2, ih * 0.22, 0, 6.2832); ctx.fill(); ctx.fillStyle = 'rgba(242,244,248,.55)'; ctx.fillRect(ix + ih * 1.5, iy + ih * 0.4, iw - ih * 1.5, ih * 0.2); }
+            else { rr(ix, iy + ih * 0.2, ih * 1.2, ih * 0.6, ih * 0.3); ctx.fill(); ctx.fillStyle = ACC; ctx.beginPath(); ctx.arc(ix + ih * 0.9, iy + ih / 2, ih * 0.22, 0, 6.2832); ctx.fill(); ctx.fillStyle = 'rgba(243,238,230,.55)'; ctx.fillRect(ix + ih * 1.5, iy + ih * 0.4, iw - ih * 1.5, ih * 0.2); }
         }
-        if (L.first && S.bloomAt < 0) label(`+${L.first} more`, x + w - 0.15 * k, y + h - 0.16 * k, px * 0.75, 'rgba(242,244,248,.6)', 500, MONO, 'right');
+        if (L.first && S.bloomAt < 0) label(`+${L.first} more`, x + w - 0.15 * k, y + h - 0.16 * k, px * 0.75, 'rgba(243,238,230,.6)', 500, MONO, 'right');
     };
 
     /* Act three, drawn: orbits, ideas, apps as planets lit by the core,
@@ -1067,11 +1076,11 @@
     };
     const drawGalaxy = (x, y, r, j) => {
         const g = ctx.createRadialGradient(x, y, 0, x, y, r * 0.5);
-        g.addColorStop(0, 'rgba(200,212,255,.55)');
-        g.addColorStop(1, 'rgba(110,140,255,0)');
+        g.addColorStop(0, 'rgba(234,216,184,.55)');
+        g.addColorStop(1, 'rgba(190,150,95,0)');
         ctx.fillStyle = g;
         ctx.fillRect(x - r, y - r, r * 2, r * 2);
-        ctx.fillStyle = 'rgba(190,204,255,.7)';
+        ctx.fillStyle = 'rgba(230,210,176,.7)';
         const turn = (reduced ? 0 : time * 0.12) + j * 1.3;
         for (let i = 0; i < 46; i++) {
             const t = i / 46;
@@ -1093,11 +1102,11 @@
             const R = (0.72 + 0.05 * pulse()) * k * grow;
             ctx.beginPath();
             ctx.arc(x, y, R, 0, 6.2832);
-            ctx.fillStyle = 'rgba(142,166,255,.08)';
+            ctx.fillStyle = 'rgba(200,164,112,.08)';
             ctx.fill();
             ctx.setLineDash([Math.max(2, 0.1 * k), Math.max(2, 0.08 * k)]);
             ctx.lineWidth = Math.max(1, 0.05 * k);
-            ctx.strokeStyle = `rgba(142,166,255,${0.55 + 0.4 * pulse()})`;
+            ctx.strokeStyle = `rgba(200,164,112,${0.55 + 0.4 * pulse()})`;
             ctx.stroke();
             ctx.setLineDash([]);
             tag(2, grow * (k > 9 ? 1 : 0.75), [
@@ -1117,8 +1126,8 @@
         const ly = dy / dl;
         if (live) {
             const halo = ctx.createRadialGradient(x, y, R * 0.6, x, y, R * 2.4);
-            halo.addColorStop(0, `rgba(142,166,255,${0.32 + 0.3 * w.flash})`);
-            halo.addColorStop(1, 'rgba(142,166,255,0)');
+            halo.addColorStop(0, `rgba(200,164,112,${0.32 + 0.3 * w.flash})`);
+            halo.addColorStop(1, 'rgba(200,164,112,0)');
             ctx.fillStyle = halo;
             ctx.fillRect(x - R * 2.4, y - R * 2.4, R * 4.8, R * 4.8);
         }
@@ -1127,13 +1136,13 @@
             ctx.beginPath();
             ctx.ellipse(x, y, R * 1.75, R * 0.48, tilt, Math.PI, Math.PI * 2);
             ctx.lineWidth = Math.max(1, R * 0.16);
-            ctx.strokeStyle = 'rgba(195,201,212,.5)';
+            ctx.strokeStyle = 'rgba(216,205,188,.5)';
             ctx.stroke();
         }
         const body = ctx.createRadialGradient(x + lx * R * 0.5, y + ly * R * 0.5, R * 0.1, x, y, R * 1.05);
-        body.addColorStop(0, live ? '#e7ecff' : '#a9b8ff');
-        body.addColorStop(0.45, live ? '#4562d8' : '#2a3a8a');
-        body.addColorStop(1, '#070b19');
+        body.addColorStop(0, live ? '#fbf3e4' : '#dcc092');
+        body.addColorStop(0.45, live ? '#a67c43' : '#5e4526');
+        body.addColorStop(1, '#0e0c0a');
         ctx.beginPath();
         ctx.arc(x, y, R, 0, 6.2832);
         ctx.fillStyle = body;
@@ -1144,10 +1153,10 @@
             ctx.arc(x, y, R, 0, 6.2832);
             ctx.clip();
             if (w.look === 1) {
-                ctx.fillStyle = 'rgba(242,244,248,.14)';
+                ctx.fillStyle = 'rgba(243,238,230,.14)';
                 for (const b of [-0.45, -0.05, 0.38]) ctx.fillRect(x - R, y + b * R, R * 2, R * 0.16);
             } else {
-                ctx.fillStyle = 'rgba(7,11,25,.35)';
+                ctx.fillStyle = 'rgba(14,12,10,.35)';
                 for (const [a, d, r] of [[0.6, 0.45, 0.18], [2.4, 0.5, 0.13], [4.1, 0.3, 0.1]]) {
                     ctx.beginPath();
                     ctx.arc(x + Math.cos(a) * d * R, y + Math.sin(a) * d * R, r * R, 0, 6.2832);
@@ -1160,7 +1169,7 @@
             ctx.beginPath();
             ctx.ellipse(x, y, R * 1.75, R * 0.48, tilt, 0, Math.PI);
             ctx.lineWidth = Math.max(1, R * 0.16);
-            ctx.strokeStyle = 'rgba(232,236,245,.75)';
+            ctx.strokeStyle = 'rgba(240,233,220,.75)';
             ctx.stroke();
         }
         if (w.look === 2 || live) {
@@ -1169,7 +1178,7 @@
                 const a = (reduced ? 0 : time * (0.9 - j * 0.2)) + j * 2.1;
                 ctx.beginPath();
                 ctx.arc(x + Math.cos(a) * R * 1.55, y + Math.sin(a) * R * 0.7, Math.max(1.5, R * 0.13), 0, 6.2832);
-                ctx.fillStyle = 'rgba(232,236,245,.85)';
+                ctx.fillStyle = 'rgba(240,233,220,.85)';
                 ctx.fill();
             }
         }
@@ -1185,7 +1194,7 @@
             ctx.lineWidth = Math.max(1.5, 0.08 * k);
             ctx.beginPath();
             ctx.arc(x, y, R + 0.22 * k, 0, 6.2832);
-            ctx.strokeStyle = 'rgba(242,244,248,.12)';
+            ctx.strokeStyle = 'rgba(243,238,230,.12)';
             ctx.stroke();
             ctx.beginPath();
             ctx.arc(x, y, R + 0.22 * k, -Math.PI / 2, -Math.PI / 2 + 6.2832 * clamp(w.built / w.need, 0, 1));
@@ -1197,7 +1206,7 @@
                 ctx.beginPath();
                 ctx.arc(x, y, R + (m + 0.25 * pulse()) * k, 0, 6.2832);
                 ctx.lineWidth = Math.max(1, 0.05 * k);
-                ctx.strokeStyle = `rgba(242,244,248,${0.9 - m * 0.6})`;
+                ctx.strokeStyle = `rgba(243,238,230,${0.9 - m * 0.6})`;
                 ctx.stroke();
             }
             hit(wx, wy, 2.8, 2.8, k, () => approve(w));
@@ -1205,7 +1214,7 @@
         const sub = live ? `${fmt(w.users)} users` : w.state === 'review' ? 'review it · click' : `${Math.floor((100 * w.built) / w.need)}% built`;
         tag(w.state === 'review' ? 0 : live ? 3 : 1, 1, [
             [w.name, x, y - R - 0.42 * k - px * 0.4, px, PAPER, 700],
-            !(k < 9 && live) && [sub, x, y + R + 0.42 * k + px * 0.5, px * 0.78, w.state === 'review' ? PAPER : live ? 'rgba(242,244,248,.75)' : ACC, w.state === 'review' ? 700 : 500, MONO],
+            !(k < 9 && live) && [sub, x, y + R + 0.42 * k + px * 0.5, px * 0.78, w.state === 'review' ? PAPER : live ? 'rgba(243,238,230,.75)' : ACC, w.state === 'review' ? 700 : 500, MONO],
         ]);
     };
     /* labels are placed after every world is drawn: the most urgent first, and
@@ -1216,7 +1225,7 @@
         const boxes = [];
         tags.sort((a, b) => a.pri - b.pri);
         for (const t of tags) {
-            const own = t.lines.map(([str, x, y, px, , weight = 800, font = 'Archivo, system-ui, sans-serif']) => {
+            const own = t.lines.map(([str, x, y, px, , weight = 800, font = 'Montserrat, system-ui, sans-serif']) => {
                 ctx.font = `${weight} ${px}px ${font}`;
                 const hw = ctx.measureText(str).width / 2 + 3;
                 return [x - hw, y - px * 0.6, x + hw, y + px * 0.6];
@@ -1241,7 +1250,7 @@
                 const gy = cy + Math.sin(a) * R;
                 const gr = Math.max(30, 6.5 * k);
                 drawGalaxy(sx(gx), sy(gy), gr, j);
-                label(`team ${j + 2}`, sx(gx), sy(gy) + gr * 0.7, clamp(0.5 * k, 10, 13), 'rgba(242,244,248,.6)', 500, MONO);
+                label(`team ${j + 2}`, sx(gx), sy(gy) + gr * 0.7, clamp(0.5 * k, 10, 13), 'rgba(243,238,230,.6)', 500, MONO);
             }
         }
         ctx.setLineDash([Math.max(2, 0.08 * k), Math.max(4, 0.24 * k)]);
@@ -1249,7 +1258,7 @@
         for (let o = 0; o < orbitsOpen(); o++) {
             ctx.beginPath();
             ctx.arc(ox, oy, orbitR(o) * k, 0, 6.2832);
-            ctx.strokeStyle = `rgba(142,166,255,${0.24 - o * 0.03})`;
+            ctx.strokeStyle = `rgba(200,164,112,${0.24 - o * 0.03})`;
             ctx.stroke();
         }
         ctx.setLineDash([]);
@@ -1257,8 +1266,8 @@
             if (w.state !== 'build' && w.state !== 'review') continue;
             const [wx, wy] = worldPos(w);
             const g = ctx.createLinearGradient(ox, oy, sx(wx), sy(wy));
-            g.addColorStop(0, 'rgba(142,166,255,0)');
-            g.addColorStop(1, `rgba(142,166,255,${w.state === 'build' ? 0.5 : 0.18})`);
+            g.addColorStop(0, 'rgba(200,164,112,0)');
+            g.addColorStop(1, `rgba(200,164,112,${w.state === 'build' ? 0.5 : 0.18})`);
             ctx.strokeStyle = g;
             ctx.lineWidth = Math.max(1, 0.12 * k);
             ctx.beginPath();
@@ -1288,7 +1297,7 @@
         ctx.drawImage(grid, 0, 0, W, H);
         const [cx, cy] = centre();
         if (S.bloomAt < 0) {
-            orbitDial(sx(cx), sy(cy), k * (portrait ? 3.78 : 4.77), 144, 'rgba(142,166,255,.36)');
+            orbitDial(sx(cx), sy(cy), k * (portrait ? 3.78 : 4.77), 144, 'rgba(200,164,112,.36)');
         } else {
             orbitDial(sx(cx), sy(cy), (spiral().r0 - .88) * k, 120, ACC);
         }
@@ -1312,16 +1321,16 @@
                     else ctx.lineTo(sx(x), sy(y));
                 }
             }
-            ctx.strokeStyle = 'rgba(142,166,255,.24)';
+            ctx.strokeStyle = 'rgba(200,164,112,.24)';
             ctx.lineWidth = Math.max(1, k * .16);
             ctx.stroke();
             ctx.beginPath();
             ctx.arc(sx(cx), sy(cy), (r0 - 0.5) * k * age, 0, 6.2832);
             ctx.lineWidth = Math.max(1, 0.05 * k);
-            ctx.strokeStyle = `rgba(142,166,255,${0.3 + 0.4 * S.coreFlash})`;
+            ctx.strokeStyle = `rgba(200,164,112,${0.3 + 0.4 * S.coreFlash})`;
             ctx.stroke();
             ctx.lineWidth = Math.max(0.6, 0.03 * k);
-            ctx.strokeStyle = 'rgba(142,166,255,.55)';
+            ctx.strokeStyle = 'rgba(200,164,112,.55)';
             ctx.beginPath();
             for (const g of S.gen) {
                 const [gx, gy] = pos(g);
@@ -1345,14 +1354,14 @@
                 ctx.translate(sx(gx), sy(gy));
                 ctx.rotate(Math.atan2(gy - cy, gx - cx) + .72);
                 modulePath(-cw / 2, -ch / 2, cw, ch);
-                ctx.fillStyle = g.flash ? PAPER : '#233f96';
+                ctx.fillStyle = g.flash ? PAPER : '#8a6a3e';
                 ctx.fill();
                 ctx.strokeStyle = ACC;
                 ctx.lineWidth = Math.max(.6, k * .045);
                 ctx.stroke();
                 const lit = Math.floor(clamp(g.t, 0, .999) * 4);
                 for (let i = 0; i < 4; i++) {
-                    ctx.fillStyle = g.flash ? '#233f96' : i <= lit ? PAPER : NODE;
+                    ctx.fillStyle = g.flash ? '#8a6a3e' : i <= lit ? PAPER : NODE;
                     ctx.fillRect(cw * (-.405 + i * .21), -ch * .26, cw * .155, ch * .52);
                 }
                 ctx.restore();
@@ -1379,12 +1388,12 @@
             const lx1 = sx(portrait ? 8.05 : COLX[3] + NW / 2 + .2);
             const ly = sy(LOOM[1]);
             rr(lx0, ly - 0.16 * k, lx1 - lx0, 0.32 * k, 0.16 * k);
-            ctx.fillStyle = 'rgba(142,166,255,.12)';
+            ctx.fillStyle = 'rgba(200,164,112,.12)';
             ctx.fill();
             ctx.lineWidth = Math.max(1, 0.03 * k);
-            ctx.strokeStyle = 'rgba(142,166,255,.6)';
+            ctx.strokeStyle = 'rgba(200,164,112,.6)';
             ctx.stroke();
-            ctx.strokeStyle = 'rgba(142,166,255,.45)';
+            ctx.strokeStyle = 'rgba(200,164,112,.45)';
             ctx.beginPath();
             const step = 0.3 * k;
             const shift = reduced ? 0 : (time * k * 0.6) % step;
@@ -1394,7 +1403,7 @@
                 ctx.lineTo(xx + step * 0.5, ly + 0.1 * k);
             }
             ctx.stroke();
-            if (k > 24 && S.bloomAt < 0) label('Loom · steps run in parallel', sx(LOOM[0]), ly + 0.38 * k, clamp(0.17 * k, 8, 12), 'rgba(142,166,255,.9)', 500, MONO);
+            if (k > 24 && S.bloomAt < 0) label('Loom · steps run in parallel', sx(LOOM[0]), ly + 0.38 * k, clamp(0.17 * k, 8, 12), 'rgba(200,164,112,.9)', 500, MONO);
         } else {
             const o = has((it) => it.id === 'loom');
             if (o) socket(LOOM[0], LOOM[1], 2.6, 0.95, k, 'Loom', o.cost, () => tryBuild((at) => at[0] === 'loom'));
@@ -1437,8 +1446,8 @@
             orbitDial(x, y, r * 1.12, 45, ACC);
             if (S.genesis) {
                 const g = ctx.createRadialGradient(x, y, 0, x, y, r * 2.6);
-                g.addColorStop(0, `rgba(142,166,255,${0.45 + 0.35 * S.coreFlash})`);
-                g.addColorStop(1, 'rgba(142,166,255,0)');
+                g.addColorStop(0, `rgba(200,164,112,${0.45 + 0.35 * S.coreFlash})`);
+                g.addColorStop(1, 'rgba(200,164,112,0)');
                 ctx.fillStyle = g;
                 ctx.fillRect(x - r * 2.6, y - r * 2.6, r * 5.2, r * 5.2);
             }
@@ -1447,7 +1456,7 @@
             ctx.fillStyle = S.genesis ? NODE2 : NODE;
             ctx.fill();
             ctx.lineWidth = Math.max(1, 0.05 * k);
-            ctx.strokeStyle = S.genesis ? ACC : 'rgba(242,244,248,.7)';
+            ctx.strokeStyle = S.genesis ? ACC : 'rgba(243,238,230,.7)';
             ctx.stroke();
             const px = clamp(.29 * k, 9, 18);
             if (S.bloomAt >= 0) {
@@ -1460,7 +1469,7 @@
                 label('core', x, y + px * 0.55, px * 0.9, PAPER);
             } else {
                 label(fmt(S.users), x, y - px * 0.25, px * 1.1, PAPER);
-                label('users', x, y + px * 0.67, clamp(px * .71, 8, 14), 'rgba(242,244,248,.7)', 500, MONO);
+                label('users', x, y + px * 0.67, clamp(px * .71, 8, 14), 'rgba(243,238,230,.7)', 500, MONO);
             }
             const o = has((it) => it.at[0] === 'users');
             if (o) {
@@ -1469,10 +1478,10 @@
                 ctx.beginPath();
                 ctx.arc(x, y, r + 0.22 * k, 0, 6.2832);
                 ctx.lineWidth = Math.max(1, 0.04 * k);
-                ctx.strokeStyle = afford ? `rgba(142,166,255,${0.5 + 0.5 * pulse()})` : 'rgba(242,244,248,.3)';
+                ctx.strokeStyle = afford ? `rgba(200,164,112,${0.5 + 0.5 * pulse()})` : 'rgba(243,238,230,.3)';
                 ctx.stroke();
                 ctx.setLineDash([]);
-                if (!portrait) label(`${o.name} · ${fmt(o.cost)} cr`, x, y + r + .5 * k, clamp(.17 * k, 8, 12), afford ? ACC : 'rgba(242,244,248,.55)', 600, MONO);
+                if (!portrait) label(`${o.name} · ${fmt(o.cost)} cr`, x, y + r + .5 * k, clamp(.17 * k, 8, 12), afford ? ACC : 'rgba(243,238,230,.55)', 600, MONO);
             }
             hit(USERS[0], USERS[1], 1.8, 1.8, k, () => tryBuild((at) => at[0] === 'users'));
         }
@@ -1488,7 +1497,7 @@
             ctx.fillStyle = NODE;
             ctx.fill();
             ctx.lineWidth = Math.max(1, (can ? 0.07 : 0.04) * k);
-            ctx.strokeStyle = can ? `rgba(142,166,255,${0.5 + 0.5 * pulse()})` : 'rgba(242,244,248,.6)';
+            ctx.strokeStyle = can ? `rgba(200,164,112,${0.5 + 0.5 * pulse()})` : 'rgba(243,238,230,.6)';
             ctx.stroke();
             const px = clamp(.29 * k, 9, 18);
             if (S.bloomAt >= 0) {
@@ -1496,7 +1505,7 @@
             } else {
                 label('Inbox', x, y - px * .4, px, PAPER);
                 const count = `${S.inbox.length}/${capacity()}`;
-                label(can && w > 66 ? count + ' · take' : count, x, y + px * .55, Math.max(8, px * .72), can ? ACC : '#b2bee6', 500, MONO);
+                label(can && w > 66 ? count + ' · take' : count, x, y + px * .55, Math.max(8, px * .72), can ? ACC : '#d9cbb3', 500, MONO);
             }
             hit(INBOX[0], INBOX[1], 1.4, 1.6, k, () => { if (can) { S.clicks++; take(); } });
         }
@@ -1569,7 +1578,7 @@
         for (const r of S.rings) {
             const p = r.t / (r.big ? 1.6 : 0.7);
             ctx.lineWidth = Math.max(1, 0.05 * k);
-            ctx.strokeStyle = `rgba(142,166,255,${(1 - p) * 0.8})`;
+            ctx.strokeStyle = `rgba(200,164,112,${(1 - p) * 0.8})`;
             ctx.beginPath();
             ctx.arc(sx(r.x), sy(r.y), r.big ? p * Math.max(W, H) * 0.6 : (0.5 + p * 1.4) * k, 0, 6.2832);
             ctx.stroke();
@@ -1602,9 +1611,11 @@
             canvas.height = height;
             plotGrid();
         }
-        const st = ui.stats?.getBoundingClientRect();
-        const dk = ui.dock?.getBoundingClientRect();
-        const sh = ui.aside?.getBoundingClientRect();
+        /* a hidden panel measures as an empty box at 0,0: leave it out */
+        const rectOf = (el) => { const r = el?.getBoundingClientRect(); return r && r.width && r.height ? r : null; };
+        const st = rectOf(ui.stats);
+        const dk = rectOf(ui.dock);
+        const sh = rectOf(ui.aside);
         const side = sh && sh.width && sh.left - c.left > W * 0.5;
         region = {
             x0: 12,
