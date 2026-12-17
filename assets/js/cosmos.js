@@ -35,9 +35,9 @@
        colour the sky takes above the horizon once the sun is up */
     const PALETTES = {
         dark: { star: '#e6ebff', starA: 1, glow: '110,140,255', hot: '240,244,255', sky: '64,96,220', sunA: '244,247,255', sunB: '196,210,255', sunC: '120,148,255', near: '34,56,140', mid: '#0a1130', far: '#05070f', haze: 0.55, add: true },
-        light: { star: '#1e3a8a', starA: 0.55, glow: '72,104,214', hot: '255,255,255', sky: '72,104,214', sunA: '120,150,240', sunB: '58,90,200', sunC: '30,58,138', near: '64,96,200', mid: '#15245c', far: '#0c1533', haze: 0.32, add: false },
+        light: { star: '#1e3a8a', starA: 0.55, glow: '72,104,214', hot: '255,255,255', sky: '72,104,214', sunA: '255,255,255', sunB: '236,241,255', sunC: '120,146,232', near: '64,96,200', mid: '#15245c', far: '#0c1533', haze: 0.32, add: false },
         /* on phones the text sits on the planet, so by day it is a pale disc with a navy rim */
-        lightSoft: { star: '#1e3a8a', starA: 0.55, glow: '72,104,214', hot: '30,58,138', sky: '72,104,214', sunA: '120,150,240', sunB: '58,90,200', sunC: '30,58,138', near: '196,208,236', mid: '#e3e8f3', far: '#eceff6', haze: 0.22, add: false },
+        lightSoft: { star: '#1e3a8a', starA: 0.55, glow: '72,104,214', hot: '30,58,138', sky: '72,104,214', sunA: '255,255,255', sunB: '236,241,255', sunC: '120,146,232', near: '196,208,236', mid: '#e3e8f3', far: '#eceff6', haze: 0.22, add: false },
     };
     const theme = () => {
         const t = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
