@@ -1,8 +1,9 @@
-/* Hero backdrop: an orbital sunrise. A quiet starfield and the curve of a
-   navy planet whose atmosphere catches the light just behind the portrait,
-   as if the picture was taken from orbit. It has a night palette and a day
-   palette, picked from the page theme. The light rises once on load and then
-   barely breathes. It runs only while the hero is on screen and the tab is
+/* Hero backdrop: a sunrise seen from orbit. It opens at night: stars, the
+   dark curve of a navy planet and the portrait in shadow. Then the sun climbs
+   over the rim behind the portrait, the light runs along the curve, the sky
+   pales from the horizon up, the stars go out and the portrait is lit. It has
+   a night palette and a day palette, picked from the page theme, and once
+   the sun is up it barely breathes. It runs only while the hero is on screen and the tab is
    visible, draws one still frame under reduced motion, and never follows
    the cursor. */
 (() => {
@@ -25,7 +26,9 @@
     let raf = 0;
     let visible = true;
     let t0 = performance.now();
-    const planet = { x: 0, y: 0, r: 1, sun: 0 };
+    const planet = { x: 0, y: 0, r: 1, sun: 0, size: 100 };
+    const face = anchor.querySelector('img');
+    const DAWN = 4.2;
     /* rgb triplets: glow is the atmosphere, hot the brightest light */
     const PALETTES = {
         dark: { star: '#e6ebff', starA: 1, glow: '110,140,255', hot: '235,241,255', near: '34,56,140', mid: '#0a1130', far: '#05070f', haze: 0.55, add: true },
@@ -64,27 +67,73 @@
             if (clear > 0) { horizon += clear; planet.y += clear; }
         }
         planet.sun = Math.atan2(horizon - planet.y, dx);
+        planet.size = me.height;
     };
 
     const draw = (time) => {
         const P = Q === PALETTES.light && W <= 960 ? PALETTES.lightSoft : Q;
         const t = reduced ? 99 : (time - t0) / 1000;
-        const rise = reduced ? 1 : 1 - (1 - Math.min(1, t / 2.6)) ** 3;
-        const breathe = reduced ? 1 : 1 + 0.05 * Math.sin(t * 0.7);
-        const lit = rise * breathe;
+        const k = reduced ? 1 : Math.min(1, Math.max(0, t - 0.25) / DAWN);
+        const rise = 1 - (1 - k) ** 3;
+        const dawn = k * k * (3 - 2 * k);
+        const breathe = reduced ? 1 : 1 + 0.05 * Math.sin(t * 0.7) * dawn;
+        const lit = (0.12 + 0.88 * rise) * breathe;
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.clearRect(0, 0, W, H);
 
         const sx = planet.x + Math.cos(planet.sun) * planet.r;
         const sy = planet.y + Math.sin(planet.sun) * planet.r;
+        /* the portrait comes out of the shadow as the light reaches it */
+        if (face) face.style.filter = dawn >= 1 ? '' : `brightness(${(0.38 + 0.62 * dawn).toFixed(3)}) saturate(${(0.5 + 0.5 * dawn).toFixed(3)})`;
+
+        /* the sky pales from the horizon up, with a breath of warmth low down */
+        const sky = ctx.createLinearGradient(0, 0, 0, sy);
+        sky.addColorStop(0, `rgba(${P.glow},0)`);
+        sky.addColorStop(0.5, `rgba(${P.glow},${0.16 * dawn})`);
+        sky.addColorStop(1, `rgba(${P.glow},${0.48 * dawn})`);
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, W, sy);
+        const warm = ctx.createRadialGradient(sx, sy, 0, sx, sy, W * 0.5);
+        warm.addColorStop(0, `rgba(255,232,214,${0.3 * dawn})`);
+        warm.addColorStop(1, 'rgba(255,232,214,0)');
+        ctx.fillStyle = warm;
+        ctx.fillRect(0, 0, W, H);
 
         for (const s of stars) {
             const fade = Math.min(1, Math.hypot(s.x * W - sx, s.y * H - sy) / (W * 0.35));
-            ctx.globalAlpha = P.starA * s.a * fade * (s.tw && !reduced ? 0.55 + 0.45 * Math.sin(t * 0.9 + s.p) : 1);
+            /* stars go out from the horizon up as the day comes */
+            const day = 1 - 0.85 * dawn * Math.min(1, Math.max(0, 1 - (sy - s.y * H) / (H * 0.9)) + 0.25);
+            ctx.globalAlpha = P.starA * s.a * fade * Math.max(0, day) * (s.tw && !reduced ? 0.55 + 0.45 * Math.sin(t * 0.9 + s.p) : 1);
             ctx.fillStyle = P.star;
             ctx.fillRect(s.x * W, s.y * H, s.s, s.s);
         }
         ctx.globalAlpha = 1;
+
+        /* The sun climbs from behind the rim to just behind the portrait's head.
+           The planet is drawn after it, so the rim cuts it like a horizon. */
+        {
+            const wide = W > 960;
+            const climb = planet.size * (wide ? 0.52 : 0.46);
+            /* it rises beside the head, where it can be seen: left of it on wide
+               screens, past his shoulder on phones */
+            const ux = sx + planet.size * (wide ? -0.5 : 0.4);
+            const uy = sy + planet.size * 0.12 - climb * rise;
+            const ur = planet.size * 0.13;
+            const halo = ctx.createRadialGradient(ux, uy, ur * 0.6, ux, uy, ur * 5.5);
+            halo.addColorStop(0, `rgba(${P.add ? P.hot : P.glow},${0.5 * rise})`);
+            halo.addColorStop(0.3, `rgba(${P.glow},${0.28 * rise})`);
+            halo.addColorStop(1, `rgba(${P.glow},0)`);
+            ctx.fillStyle = halo;
+            ctx.fillRect(ux - ur * 5.5, uy - ur * 5.5, ur * 11, ur * 11);
+            const disc = ctx.createRadialGradient(ux, uy, 0, ux, uy, ur);
+            disc.addColorStop(0, `rgba(255,255,255,${0.95 * rise})`);
+            disc.addColorStop(0.75, `rgba(255,255,255,${0.9 * rise})`);
+            disc.addColorStop(1, `rgba(255,255,255,0)`);
+            ctx.fillStyle = disc;
+            ctx.beginPath();
+            ctx.arc(ux, uy, ur, 0, Math.PI * 2);
+            ctx.fill();
+        }
 
         /* Haze above the rim: only outside the planet */
         ctx.save();
@@ -115,7 +164,7 @@
         ctx.restore();
 
         /* The rim light: brightest behind the portrait, fading along the curve */
-        const span = 0.9;
+        const span = 0.12 + 0.78 * dawn;
         for (const [width, alpha] of [[14, 0.08], [6, 0.22], [2.2, 0.9]]) {
             const rim = ctx.createRadialGradient(sx, sy, 0, sx, sy, W * 0.55);
             rim.addColorStop(0, `rgba(${P.hot},${alpha * lit})`);
@@ -136,6 +185,16 @@
         core.addColorStop(1, `rgba(${P.glow},0)`);
         ctx.fillStyle = core;
         ctx.fillRect(sx - 90, sy - 90, 180, 180);
+        /* a flat flare along the horizon as the sun clears it */
+        ctx.save();
+        ctx.translate(sx, sy);
+        ctx.scale(6, 1);
+        const flare = ctx.createRadialGradient(0, 0, 0, 0, 0, 60);
+        flare.addColorStop(0, `rgba(${P.hot},${0.55 * rise})`);
+        flare.addColorStop(1, `rgba(${P.glow},0)`);
+        ctx.fillStyle = flare;
+        ctx.fillRect(-60, -60, 120, 120);
+        ctx.restore();
         ctx.globalCompositeOperation = 'source-over';
     };
 
