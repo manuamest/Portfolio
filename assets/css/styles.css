@@ -549,8 +549,9 @@ dialog.arcade.closing::backdrop { opacity: 0; transition: opacity .45s; }
     align-items: center;
     justify-content: space-between;
 }
-.f-say { max-width: 52ch; font-size: 16px; line-height: 1.4; }
-.f-act { flex: none; max-width: 50%; }
+.f-say { max-width: 52ch; font-size: 16px; line-height: 1.4; min-height: 2.8em; display: flex; align-items: center; }
+.f-act { flex: none; max-width: 50%; transition: opacity .2s; }
+.f-act[aria-disabled="true"] { opacity: .4; pointer-events: none; }
 .factory .m-banner { left: calc((100% - var(--shop)) / 2); top: 25%; max-width: calc(90% - var(--shop)); }
 .factory .m-banner b { font-size: clamp(27px, 4.5vw, 76px); }
 
@@ -687,6 +688,7 @@ dialog.arcade.closing::backdrop { opacity: 0; transition: opacity .45s; }
     .arcade-ctl button { padding-inline: 10px; }
     .factory { --shop: 242px; }
     .f-dock { flex-direction: column; gap: 10px; text-align: center; padding-block: 14px; }
+    .f-say { justify-content: center; }
     .f-say { font-size: 14px; }
     .f-act { min-height: 44px; max-width: 100%; font-size: 17px; }
     .m-mode { font-size: 11px; }

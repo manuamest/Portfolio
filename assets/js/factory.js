@@ -585,7 +585,11 @@
         if (ui.shopTitle) ui.shopTitle.textContent = S.act3 ? 'Your decisions' : 'Build your pipeline';
         const t = task();
         if (ui.act) {
-            ui.act.hidden = (S.self && !S.act3) || !t;
+            /* While a step is busy there is nothing to press, but the button
+               keeps its place (dimmed) so the dock and the board below it do
+               not jump each time a step finishes. */
+            ui.act.hidden = S.self && !S.act3;
+            ui.act.setAttribute('aria-disabled', String(!t));
             if (t) ui.act.textContent = t.label;
         }
         const text = hint();
