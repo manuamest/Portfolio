@@ -257,6 +257,8 @@ main > section { padding: clamp(72px, 10vw, 150px) var(--pad); }
 .proj-in { overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 36px; align-items: start; visibility: hidden; transition: visibility 0s .5s; }
 .proj-row[aria-expanded="true"] + .proj-more > .proj-in { padding-bottom: 34px; visibility: visible; transition-delay: 0s; }
 .proj-in > img, .proj-in > video { border-radius: 14px; width: 100%; height: auto; background: rgb(var(--paper-rgb) / .06); }
+.proj-in.text-only { grid-template-columns: minmax(0, 1fr); }
+.proj-in.text-only > div { max-width: 62ch; }
 .proj-in > div { display: grid; gap: 16px; justify-items: start; color: var(--mut); font-size: 18px; }
 .stack { max-width: 1400px; margin: clamp(64px, 9vw, 130px) auto 0; }
 .stack-title { font: 500 14px var(--mono); color: var(--acc); letter-spacing: 0; margin-bottom: 14px; }
