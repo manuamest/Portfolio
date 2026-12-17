@@ -48,32 +48,23 @@
         xp.textContent = y > 0 ? `${y}+ ${y === 1 ? 'year' : 'years'}` : `${months} months`;
     }
 
-    /* Fit the name to the full width of the hero. A hidden copy is measured
-       so the entrance animation never skews the result. */
+    /* The two words flank the portrait on desktop and share one baseline on
+       phones. Fit each word to its own column without changing cap height. */
     const name = document.querySelector('.name');
     const giant = document.querySelector('.giant');
-    const widthAt100 = (el, text, tracking) => {
-        const probe = document.createElement('span');
-        probe.textContent = text;
-        probe.style.cssText = `position:absolute;visibility:hidden;white-space:nowrap;animation:none;font:inherit;font-size:100px;font-stretch:125%;letter-spacing:${tracking}em;text-transform:inherit`;
-        el.append(probe);
-        const width = probe.getBoundingClientRect().width;
-        probe.remove();
-        return width;
-    };
     const fitName = () => {
-        if (name) {
-            const longest = [...name.children].reduce((w, part) => Math.max(w, widthAt100(name, part.textContent, -0.055)), 0);
-            const room = name.parentElement.clientWidth;
-            const cap = innerWidth > 960 ? innerHeight * 0.21 : innerHeight * 0.13;
-            if (longest) name.style.fontSize = `${Math.min(cap, (100 * room) / longest * 0.985)}px`;
+        for (const word of name.querySelectorAll('span')) {
+            const share = parseFloat(getComputedStyle(word).getPropertyValue('--share'));
+            const room = name.clientWidth * share;
+            if (word.offsetWidth) word.style.setProperty('--fit', room / word.offsetWidth);
         }
-        if (giant) {
-            const box = giant.parentElement;
-            const pad = parseFloat(getComputedStyle(box).paddingLeft) * 2;
-            const width = widthAt100(giant, giant.textContent, -0.06);
-            if (width) giant.style.fontSize = `${(100 * (box.clientWidth - pad)) / width}px`;
-        }
+        const probe = document.createElement('span');
+        probe.textContent = giant.textContent;
+        probe.style.cssText = 'position:absolute;visibility:hidden;font-size:100px;letter-spacing:-.06em;transition:none';
+        giant.append(probe);
+        const width = probe.offsetWidth;
+        probe.remove();
+        if (width) giant.style.fontSize = `${100 * giant.clientWidth / width}px`;
     };
     fitName();
     addEventListener('resize', fitName);
@@ -87,35 +78,59 @@
         menu?.setAttribute('aria-expanded', String(open));
         menu?.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
     };
-    menu?.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
+    menu?.addEventListener('click', () => {
+        const opening = !nav.classList.contains('open');
+        setMenu(opening);
+        if (opening) nav.querySelector('a').focus();
+    });
+    document.addEventListener('click', (e) => {
+        if (nav.classList.contains('open') && !e.target.closest('#nav, .menu')) setMenu(false);
+    });
+    matchMedia('(max-width: 960px)').addEventListener('change', () => setMenu(false));
     nav?.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && nav?.classList.contains('open')) { setMenu(false); menu?.focus(); }
     });
 
-    /* Active nav link, marked by one pill that slides between the links. */
+    /* Active nav link, marked by an underline that slides between the links. */
     const links = [...document.querySelectorAll('#nav a')];
-    const pill = document.createElement('span');
-    pill.className = 'nav-pill';
-    pill.setAttribute('aria-hidden', 'true');
-    nav?.prepend(pill);
-    nav?.classList.add('has-pill');
-    const movePill = () => {
+    const line = document.createElement('span');
+    line.className = 'nav-line';
+    line.setAttribute('aria-hidden', 'true');
+    nav?.prepend(line);
+    const moveLine = () => {
         const on = links.find((l) => l.classList.contains('active'));
-        if (!on || innerWidth <= 960) { pill.style.opacity = '0'; return; }
-        pill.style.width = `${on.offsetWidth}px`;
-        pill.style.transform = `translateX(${on.offsetLeft}px)`;
-        pill.style.opacity = '1';
+        if (!on || innerWidth <= 960) { line.style.opacity = '0'; return; }
+        line.style.width = `${on.offsetWidth}px`;
+        line.style.transform = `translateX(${on.offsetLeft}px)`;
+        line.style.opacity = '1';
     };
-    addEventListener('resize', movePill);
-    document.fonts?.ready.then(movePill);
+    addEventListener('resize', moveLine);
+    document.fonts?.ready.then(moveLine);
+    let currentSection = 'home';
+    let atFooter = false;
+    const markSection = () => {
+        const id = atFooter ? 'contact' : currentSection;
+        for (const link of links) {
+            const active = link.hash === `#${id}`;
+            link.classList.toggle('active', active);
+            if (active) link.setAttribute('aria-current', 'location');
+            else link.removeAttribute('aria-current');
+        }
+        moveLine();
+    };
     const sectionObserver = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-            if (entry.isIntersecting) links.forEach((l) => l.classList.toggle('active', l.getAttribute('href') === `#${entry.target.id}`));
-        });
-        movePill();
+        for (const entry of entries) {
+            if (entry.isIntersecting) currentSection = entry.target.id;
+        }
+        markSection();
     }, { rootMargin: '-45% 0px -50%' });
-    document.querySelectorAll('main section[id]').forEach((s) => sectionObserver.observe(s));
+    document.querySelectorAll('main section[id]').forEach((section) => sectionObserver.observe(section));
+    // On tall displays the contact spread may never reach the viewport centre.
+    new IntersectionObserver(([entry]) => {
+        atFooter = entry.isIntersecting;
+        markSection();
+    }).observe(document.querySelector('.foot'));
 
     /* Count-up numbers. */
     const countUp = (el) => {
@@ -138,7 +153,7 @@
             if (!reduced) entry.target.querySelectorAll('.count').forEach(countUp);
             obs.unobserve(entry.target);
         });
-    }, { threshold: 0.15, rootMargin: '0px 0px -40px' });
+    }, { threshold: 0.04, rootMargin: '0px 0px -40px' });
     if (giant) {
         giant.replaceChildren(...[...giant.textContent].map((ch, i) => {
             const span = document.createElement('span');
@@ -147,7 +162,7 @@
             return span;
         }));
     }
-    document.querySelectorAll('.reveal, .title, .giant, .chapter').forEach((el) => revealObserver.observe(el));
+    document.querySelectorAll('.reveal, .title, .giant').forEach((el) => revealObserver.observe(el));
 
     /* The portrait rises only once it has arrived, so it never pops in late. */
     const me = document.querySelector('.hero-me');
@@ -205,19 +220,25 @@
     fitDeck();
     addEventListener('resize', fitDeck);
     addEventListener('load', fitDeck);
+    document.fonts?.ready.then(fitDeck);
 
     /* Projects accordion. */
     /* Demo clips are only downloaded when their project is opened. */
-    document.querySelectorAll('.proj-row').forEach((btn) => {
+    document.querySelectorAll('.proj-row').forEach((btn, index) => {
+        const panel = btn.nextElementSibling;
+        panel.id = `project-${index}`;
+        panel.inert = true;
+        btn.setAttribute('aria-controls', panel.id);
         btn.addEventListener('click', () => {
             const open = btn.getAttribute('aria-expanded') !== 'true';
             btn.setAttribute('aria-expanded', String(open));
-            btn.nextElementSibling?.querySelectorAll('video.demo').forEach((video) => {
+            panel.inert = !open;
+            panel.querySelectorAll('video.demo').forEach((video) => {
                 if (!open) { video.pause(); return; }
                 if (!video.getAttribute('src')) {
                     video.poster = video.dataset.poster;
                     video.src = video.dataset.src;
-                    if (reduced) video.controls = true;
+                    video.controls = true;
                 }
                 if (!reduced) video.play().catch(() => {});
             });
@@ -229,12 +250,11 @@
         const video = box.querySelector('video');
         const play = box.querySelector('.play');
         play?.addEventListener('click', () => {
-            video.play().then(() => box.classList.add('playing')).catch(() => {});
-        });
-        video?.addEventListener('click', () => {
-            if (video.paused) return;
-            video.pause();
-            box.classList.remove('playing');
+            video.controls = true;
+            video.play().then(() => {
+                box.classList.add('playing');
+                video.focus();
+            }).catch(() => { video.controls = false; });
         });
     });
 

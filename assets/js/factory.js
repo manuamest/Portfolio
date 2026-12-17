@@ -40,13 +40,9 @@
             desc: 'Deploys every feature that passes, day and night. Replaces you at Ship.', faster: 'Ships faster.' },
     ];
     const COLX = [2.7, 4.9, 7.1, 9.3];
-    const ROWY = [0, -1.5, 1.5];
-    const NW = 1.62;
-    const NH = 1;
-    const USERS = [-2.2, 0];
-    const INBOX = [0, 0];
-    const COND = [1.12, 0];
-    const LOOM = [6, 2.55];
+    const ROWY = [0, -1.56, 1.56];
+    const NH = 1.18;
+    let NW, USERS, INBOX, COND, LOOM;
     const NAMES = ['Log-in', 'Profile', 'Search', 'Dark mode', 'Settings', 'Notifications', 'Export to CSV', 'Dashboard', 'Chat',
         'Payments', 'Onboarding', 'Comments', 'File upload', 'Calendar', 'Map view', 'Reports', 'Roles', 'Audit log', 'API keys',
         'Webhooks', 'Analytics', 'Favourites', 'Sharing', 'Offline mode', 'Translations', 'Invoices', 'Tags', 'Filters', 'Feed', 'Invites'];
@@ -73,10 +69,6 @@
         while (n >= 1000 && i < units.length - 1) { n /= 1000; i++; }
         return `${n < 10 ? n.toFixed(2) : n < 100 ? n.toFixed(1) : Math.floor(n)}${units[i]}`;
     };
-    let seed = 11;
-    const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
-    const dust = Array.from({ length: 220 }, () => [rnd(), rnd(), rnd() < 0.08 ? 1.6 : 0.9, 0.12 + rnd() * 0.3]);
-
     let S = null;
     let W = 1;
     let H = 1;
@@ -100,12 +92,24 @@
         bloomAt: -1, finale: false, spin: 0, shake: 0, coreFlash: 0, autoClock: 0, toast: '', toastT: 0, said: '',
     });
 
-    /* Geometry: the app sits right of the board, or under it on tall screens */
-    const app = () => (portrait ? { x: 3.55, y: 4.35, w: 12.6, h: 2.5 } : { x: 12.7, y: 0, w: 3.3, h: 4.7 });
-    const bounds = () => (portrait ? [-3.3, -2.4, 10.4, 5.8] : [-3.3, -2.9, 14.6, 2.9]);
-    const centre = () => { const [a, b, c, d] = bounds(); return [(a + c) / 2, (b + d) / 2]; };
-    const nodeAt = (s, r) => [COLX[s], ROWY[r]];
-    const gapX = (s) => COLX[s] - NW / 2 - (s ? 0.29 : 0.24);
+    /* Routes run down a phone, across a monitor. Keep simulation and hit
+       testing in the same world coordinates in both orientations. */
+    const app = () => portrait
+        ? { x: 4.2, y: 10.1, w: 8.3, h: 2.45 }
+        : { x: 12.7, y: 0, w: 3.3, h: 4.7 };
+    const bounds = () => portrait ? [-.3, -1.6, 8.7, 11.6] : [-3.45, -3, 14.65, 3.25];
+    const centre = () => {
+        const [left, top, right, bottom] = bounds();
+        return [(left + right) / 2, (top + bottom) / 2];
+    };
+    const nodeAt = (stage, lane) => portrait
+        ? [4.2 + ROWY[lane] * 1.86, 1.55 + stage * 1.8]
+        : [COLX[stage], ROWY[lane]];
+    const queueAt = (stage, index = 0) => {
+        const [x, y] = nodeAt(stage, 0);
+        const offset = Math.min(index, 3) * .1;
+        return portrait ? [x + offset, y - .86] : [x - NW / 2 - .26, y - offset];
+    };
 
     /* Features: requests that travel through the pipeline */
     const pickName = () => {
@@ -147,7 +151,7 @@
         if (s === 1) f.bug = !f.hot && Math.random() < bugChance(n);
         if (s === 2 && f.bug && Math.random() < catchChance(n)) {
             f.bug = false;
-            floater('bug caught · back to code', COLX[2], ROWY[0] - 0.85);
+            floater('bug caught · back to code', nodeAt(2, 0)[0], nodeAt(2, 0)[1] - .85);
             S.q[1].push(f);
             return;
         }
@@ -159,7 +163,7 @@
         gain(v, !f.touched);
         S.shipped++;
         S.shipT = 4;
-        floater(`+${fmt(v)}`, COLX[3], ROWY[0] - 0.85, true);
+        floater(`+${fmt(v)}`, nodeAt(3, 0)[0], nodeAt(3, 0)[1] - .85, true);
         if (f.hot) {
             f.hot.broken = false;
             f.hot.flash = 1;
@@ -198,7 +202,7 @@
         const miss = S.nodes.findIndex((c) => !c[0]);
         if (miss >= 0 && (miss === 0 || S.q[miss].length || S.shipped)) {
             o.push({ id: `you${miss}`, name: `${STAGES[miss].name} step`, cost: 0, at: ['slot', miss, 0],
-                desc: miss === 0 ? 'Every feature starts with a spec. You write it yourself: click the step to work.' : `You do it by hand, like the steps before it. Click it to ${STAGES[miss].verb.toLowerCase()}.`,
+                desc: miss === 0 ? 'Write down what the user needs. Select Spec to install it on the board.' : `You do it by hand, like the steps before it. Click it to ${STAGES[miss].verb.toLowerCase()}.`,
                 buy: () => place(miss, 0, false) });
         }
         if (S.shipped >= 1) {
@@ -368,13 +372,13 @@
     };
 
     const hint = () => {
-        if (S.finale) return 'That is the job: build the thing that builds the thing.';
+        if (S.finale) return '200 copies running. Your pipeline now builds and upgrades itself.';
         if (S.toastT > 0) return S.toast;
         if (S.gen.length) return 'Each copy runs the whole pipeline and wires itself to an older one.';
         if (S.self) return 'Pointed at itself: it places, buys and upgrades its own pieces.';
         if (S.genesis) return 'It invents its own features now. Point it at itself to close the loop.';
         const miss = S.nodes.findIndex((c) => !c[0]);
-        if (!S.shipped && miss === 0) return 'A user wants a sign-up page, and nothing exists yet. Place the first step of your pipeline: Spec.';
+        if (!S.shipped && miss === 0) return 'Your first request is a sign-up page. Start by placing the Spec step.';
         if (miss > 0 && S.q[miss].length) return `The ${STAGES[miss - 1].name.toLowerCase()} is done, but there is nowhere to ${STAGES[miss].verb.toLowerCase()}. Place the ${STAGES[miss].name} step.`;
         if (!S.shipped && S.inbox.length && !S.q[0].length && !S.nodes[0][0].job) return 'The request waits in the inbox. Take it.';
         if (!S.shipped) {
@@ -405,6 +409,7 @@
     let shopKey = '';
     function syncUi(force) {
         if (!S) return;
+        box.classList.toggle('autonomous', S.bloomAt >= 0);
         if (ui.credits) ui.credits.textContent = fmt(S.credits);
         if (ui.users) ui.users.textContent = fmt(S.users);
         if (ui.shipped) ui.shipped.textContent = fmt(S.shipped);
@@ -501,7 +506,7 @@
         const ease = 1 - Math.exp(-dt * 9);
         const glide = (f, x, y) => { f.x += (x - f.x) * ease; f.y += (y - f.y) * ease; };
         S.inbox.forEach((f, i) => glide(f, INBOX[0], INBOX[1] - 0.66 - Math.min(i, 5) * 0.09));
-        S.q.forEach((q, s) => q.forEach((f, i) => glide(f, gapX(s), -Math.min(i, 3) * 0.08)));
+        S.q.forEach((q, s) => q.forEach((f, i) => glide(f, ...queueAt(s, i))));
         S.nodes.forEach((col, s) => col.forEach((n, r) => { if (n?.job) glide(n.job, ...nodeAt(s, r)); }));
         for (const f of S.flying) {
             const [x, y] = f.block ? blockPos(f.block) : [app().x, app().y];
@@ -606,6 +611,87 @@
     };
     const hit = (wx, wy, w, h, k, fn) => hits.push({ x0: sx(wx) - (w * k) / 2, y0: sy(wy) - (h * k) / 2, x1: sx(wx) + (w * k) / 2, y1: sy(wy) + (h * k) / 2, fn });
     const pulse = () => (reduced ? 1 : 0.55 + 0.45 * Math.sin(time * 5));
+    /* The plotting grid is printed once per resize. */
+    const grid = document.createElement('canvas');
+    const plotGrid = () => {
+        grid.width = canvas.width;
+        grid.height = canvas.height;
+        const c = grid.getContext('2d');
+        c.scale(dpr, dpr);
+        c.fillStyle = '#070b19';
+        c.fillRect(0, 0, W, H);
+        const pitch = W < 700 ? 22 : 32;
+        c.fillStyle = 'rgba(142,166,255,.32)';
+        for (let x = 0; x <= W; x += pitch) {
+            for (let y = 0; y <= H; y += pitch) {
+                c.fillRect(x, y, 1.5, 1.5);
+                if (x % (pitch * 4) === 0 && y % (pitch * 4) === 0) {
+                    c.fillRect(x - 4, y, 10, 1);
+                    c.fillRect(x, y - 4, 1, 10);
+                }
+            }
+        }
+    };
+
+    function orbitDial(x, y, r, count, color) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let i = 0; i < count; i++) {
+            ctx.rotate(2 * Math.PI / count);
+            ctx.moveTo(0, r);
+            ctx.lineTo(0, r + (i % 5 ? .046 : .1) * r);
+        }
+        ctx.stroke();
+        ctx.restore();
+    }
+
+    /* A folded sheet, brackets, a test and an outbound arrow. */
+    const symbols = [
+        new Path2D('M4 2h10l6 6v14H4z M14 2v6h6 M8 12h8 M8 16h6'),
+        new Path2D('M7 6l-5 6 5 6 M17 6l5 6-5 6 M14 2l-4 20'),
+        new Path2D('M4 12l6 6 11-13 M20 13v8H2V3h13'),
+        new Path2D('M3 9L22 2l-7 19-4-9z M11 12L22 2 M2 22l5-5 M1 17l3-3'),
+    ];
+    function glyph(stage, x, y, size, color) {
+        ctx.save();
+        ctx.translate(x - size / 2, y - size / 2);
+        ctx.scale(size / 24, size / 24);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.1;
+        ctx.stroke(symbols[stage]);
+        ctx.restore();
+    }
+
+    function modulePath(x, y, w, h) {
+        const notch = h * .18;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + w, y);
+        ctx.lineTo(x + w, y + h - notch);
+        ctx.lineTo(x + w - notch, y + h);
+        ctx.lineTo(x, y + h);
+        ctx.closePath();
+    }
+
+    function guide(stage, k) {
+        const [wx, wy] = nodeAt(stage, 0);
+        const x = sx(wx);
+        const y = sy(wy);
+        const w = NW * k;
+        const h = NH * k;
+        modulePath(x - w / 2, y - h / 2, w, h);
+        ctx.strokeStyle = 'rgba(142,166,255,.36)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 4]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        glyph(stage, x, y - h * .15, h * .32, '#7081b6');
+        label(STAGES[stage].name, x, y + h * .22, clamp(k * .24, 10, 17), '#96a3c6', 600);
+    }
+
     const wire = (ax, ay, bx, by, k, alpha, flow) => {
         const x1 = sx(ax);
         const y1 = sy(ay);
@@ -613,12 +699,13 @@
         const y2 = sy(by);
         const mx = (x1 + x2) / 2;
         ctx.lineWidth = Math.max(1, 0.035 * k);
-        ctx.strokeStyle = `rgba(242,244,248,${alpha})`;
+        ctx.strokeStyle = `rgba(142,166,255,${alpha})`;
         ctx.setLineDash(flow ? [0.14 * k, 0.12 * k] : []);
         ctx.lineDashOffset = reduced ? 0 : -time * k * 0.8;
         ctx.beginPath();
         ctx.moveTo(x1, y1);
-        ctx.bezierCurveTo(mx, y1, mx, y2, x2, y2);
+        if (portrait) ctx.bezierCurveTo(x1, (y1 + y2) / 2, x2, (y1 + y2) / 2, x2, y2);
+        else ctx.bezierCurveTo(mx, y1, mx, y2, x2, y2);
         ctx.stroke();
         ctx.setLineDash([]);
     };
@@ -626,18 +713,23 @@
         const x = sx(wx);
         const y = sy(wy);
         const afford = cost <= S.credits;
-        rr(x - (w * k) / 2, y - (h * k) / 2, w * k, h * k, 0.2 * k);
-        ctx.fillStyle = afford ? `rgba(142,166,255,${0.08 + 0.1 * pulse()})` : 'rgba(242,244,248,.03)';
+        const width = w * k;
+        const height = h * k;
+        const bg = afford ? '#8ea6ff' : NODE2;
+        const color = afford ? NODE : '#b2bee6';
+        modulePath(x - width / 2, y - height / 2, width, height);
+        ctx.fillStyle = bg;
         ctx.fill();
-        ctx.setLineDash([0.12 * k, 0.09 * k]);
-        ctx.lineWidth = Math.max(1, 0.035 * k);
-        ctx.strokeStyle = afford ? ACC : 'rgba(242,244,248,.3)';
+        ctx.lineWidth = Math.max(1, .035 * k);
+        ctx.strokeStyle = afford ? PAPER : '#5a6fa7';
         ctx.stroke();
-        ctx.setLineDash([]);
-        const px = clamp(0.22 * k, 8, 15);
-        label('+', x, y - px * 0.55, px * 1.5, afford ? ACC : 'rgba(242,244,248,.5)', 500);
-        label(fit(title, px * 0.8, w * k - 6), x, y + px * 0.45, px * 0.8, afford ? PAPER : 'rgba(242,244,248,.55)', 700);
-        label(cost ? `${fmt(cost)} cr` : 'free', x, y + px * 1.3, px * 0.66, afford ? ACC : 'rgba(242,244,248,.45)', 500, MONO);
+        if (afford) {
+            ctx.fillStyle = PAPER;
+            ctx.fillRect(x - width / 2, y + height / 2 + 3, (width - height * .18) * (.5 + .5 * pulse()), 2);
+        }
+        const px = clamp(k * .24, 10, 17);
+        label(fit(width < 48 ? title : '+ ' + title, px, width - 5), x, y - height * .135, px, color);
+        if (height >= 26) label(cost ? fmt(cost) + ' cr' : 'free', x, y + height * .19, clamp(.18 * k, 9, 13), color, 500, MONO);
         hit(wx, wy, w, h, k, fn);
     };
 
@@ -648,47 +740,38 @@
         const w = NW * k;
         const h = NH * k;
         const st = STAGES[s];
-        rr(x - w / 2, y - h / 2, w, h, 0.18 * k);
-        ctx.fillStyle = n.auto ? NODE2 : NODE;
-        ctx.fill();
         const f = n.job;
-        if (f) {
-            ctx.save();
-            ctx.clip();
-            ctx.fillStyle = n.auto ? 'rgba(142,166,255,.35)' : ACC;
-            ctx.fillRect(x - w / 2, y - h / 2, w * clamp(f.prog, 0, 1), h);
-            ctx.restore();
-        }
         const waiting = !n.auto && f;
-        ctx.lineWidth = Math.max(1, (waiting ? 0.07 : 0.04) * k);
-        ctx.strokeStyle = waiting ? `rgba(142,166,255,${0.5 + 0.5 * pulse()})` : n.auto ? ACC : 'rgba(242,244,248,.75)';
+        const active = n.auto || waiting;
+        const color = waiting ? NODE : PAPER;
+        const edge = active ? ACC : '#8492bd';
+        modulePath(x - w / 2, y - h / 2, w, h);
+        ctx.fillStyle = waiting ? PAPER : n.auto ? '#233f96' : NODE2;
+        ctx.fill();
+        ctx.strokeStyle = n.flash > 0 ? PAPER : edge;
+        ctx.lineWidth = n.flash > 0 ? 2.5 : 1;
         ctx.stroke();
-        if (n.flash > 0) {
-            ctx.globalAlpha = clamp(n.flash * 2, 0, 1);
-            ctx.lineWidth = 0.12 * k;
-            ctx.strokeStyle = PAPER;
-            ctx.stroke();
-            ctx.globalAlpha = 1;
+        hit(wx, wy, NW, NH, k, () => {
+            if (work(n)) return;
+            tryBuild((at) => at[0] === 'node' && at[1] === s);
+        });
+        if (S.bloomAt >= 0 || k < 18) {
+            glyph(s, x, y, h * .62, color);
+            return;
         }
-        const px0 = clamp(0.24 * k, 8, 16);
-        /* shrink a long name a little before cutting it */
-        const name = n.auto ? st.bot : st.name;
-        ctx.font = `800 ${px0}px Archivo, system-ui, sans-serif`;
-        const px = Math.max(px0 * 0.8, Math.min(px0, (px0 * (w - 8)) / ctx.measureText(name).width));
-        const title = fit(name, px, w - 8);
-        const sub = n.auto ? `bot · lvl ${S.lvl[s]}` : f ? 'you · click' : 'you';
-        label(title, x, y - px0 * 0.45, px, PAPER);
-        label(sub, x, y + px0 * 0.5, px0 * 0.62, n.auto ? ACC : 'rgba(242,244,248,.7)', 500, MONO);
-        if (f && !n.auto) {
-            ctx.save();
-            ctx.beginPath();
-            ctx.rect(x - w / 2, y - h / 2, w * clamp(f.prog, 0, 1), h);
-            ctx.clip();
-            label(title, x, y - px0 * 0.45, px, NODE);
-            label(sub, x, y + px0 * 0.5, px0 * 0.62, NODE, 500, MONO);
-            ctx.restore();
+        const px0 = clamp(.25 * k, 10, 18);
+        const title = n.auto ? st.bot : st.name;
+        const titleSize = Math.max(9, Math.min(px0, (w - 5) / (title.length * .54)));
+        if (h >= 46) glyph(s, x, y - h * .28, h * .24, color);
+        const yTitle = h >= 46 ? y + h * .02 : y - h * .13;
+        label(fit(title, titleSize, w - 4), x, yTitle, titleSize, color);
+        const sub = n.auto ? 'LV ' + S.lvl[s] : f ? 'TAP' : 'MANUAL';
+        if (h >= 28) label(sub, x, yTitle + px0 * .99, clamp(k * .16, 8, 12), color, 500, MONO);
+        if (f) {
+            ctx.fillStyle = waiting ? '#233f96' : ACC;
+            ctx.fillRect(x - w / 2, y + h / 2 - 4, (w - h * .18) * clamp(f.prog, 0, 1), 4);
+            if (!portrait && k > 32) label(fit(f.name, px0 * .65, w + 10, 500, MONO), x, y + h / 2 + px0 * .72, px0 * .65, PAPER, 500, MONO);
         }
-        if (f && k > 26) label(fit(f.name, px0 * 0.62, w + 0.6 * k, 500, MONO), x, y + h / 2 + px0 * 0.75, px0 * 0.62, 'rgba(242,244,248,.75)', 500, MONO);
         if (badge) {
             const bx = x + w / 2 - 2;
             const by = y - h / 2 + 2;
@@ -699,10 +782,6 @@
             ctx.fill();
             label('↑', bx, by + 0.5, br * 1.3, NODE, 800);
         }
-        hit(wx, wy, NW, NH, k, () => {
-            if (work(n)) return;
-            tryBuild((at) => at[0] === 'node' && at[1] === s);
-        });
     };
 
     /* App preview: every shipped feature is a block */
@@ -729,25 +808,36 @@
         const y = sy(a.y - a.h / 2);
         const w = a.w * k;
         const h = a.h * k;
-        rr(x, y, w, h, 0.2 * k);
+        modulePath(x, y, w, h);
         ctx.fillStyle = '#0a0f22';
         ctx.fill();
         ctx.lineWidth = Math.max(1, 0.04 * k);
         ctx.strokeStyle = 'rgba(242,244,248,.55)';
         ctx.stroke();
-        const bar = 0.4 * k;
-        ctx.fillStyle = 'rgba(242,244,248,.07)';
-        ctx.fillRect(x + 1, y + 1, w - 2, bar);
-        for (let i = 0; i < 3; i++) {
-            ctx.beginPath();
-            ctx.arc(x + 0.22 * k + i * 0.17 * k, y + bar / 2, Math.max(1.5, 0.05 * k), 0, 6.2832);
-            ctx.fillStyle = 'rgba(242,244,248,.4)';
-            ctx.fill();
-        }
-        const px = clamp(0.2 * k, 8, 13);
-        label(`Your app · v0.${S.blocks.length}`, x + w - 0.15 * k, y + bar / 2, px * 0.85, 'rgba(242,244,248,.8)', 500, MONO, 'right');
+        const bar = .42 * k;
+        ctx.fillStyle = '#233f96';
+        ctx.fillRect(x, y, w, bar);
+        const px = clamp(k * .21, 8, 14);
+        if (S.bloomAt < 0 && w > 77) label('APP     v0.' + S.blocks.length, x + .14 * k, y + bar / 2, px, PAPER, 500, MONO, 'left');
         if (!S.blocks.length) {
-            label('Nothing here yet', x + w / 2, y + h / 2, px, 'rgba(242,244,248,.45)', 600);
+            const cx = x + w / 2;
+            const cy = y + h / 2;
+            const size = Math.min(w * .3, h * .22);
+            for (let i = 2; i >= 0; i--) {
+                const mid = cy + (i - 1) * size * .3;
+                ctx.beginPath();
+                ctx.moveTo(cx, mid - size * .43);
+                ctx.lineTo(cx + size, mid);
+                ctx.lineTo(cx, mid + size * .43);
+                ctx.lineTo(cx - size, mid);
+                ctx.closePath();
+                ctx.fillStyle = i === 0 ? '#233f96' : NODE2;
+                ctx.fill();
+                ctx.strokeStyle = ACC;
+                ctx.lineWidth = 1;
+                ctx.stroke();
+            }
+            if (w > 122) label('Awaiting first release', cx, cy + size * .92 + 6, clamp(.18 * k, 9, 15), '#b2bee6', 500, MONO);
             return;
         }
         const L = blockLayout(S.blocks.length);
@@ -758,8 +848,8 @@
             const by = sy(R.y);
             const bw = R.w * k;
             const bh = R.h * k;
-            rr(bx, by, bw, bh, Math.min(0.08 * k, 6));
-            ctx.fillStyle = b.flash ? `rgba(142,166,255,${0.25 + 0.5 * b.flash})` : 'rgba(142,166,255,.16)';
+            modulePath(bx, by, bw, bh);
+            ctx.fillStyle = b.flash ? `rgba(142,166,255,${0.25 + 0.5 * b.flash})` : '#233f96';
             ctx.fill();
             if (b.broken) {
                 ctx.setLineDash([3, 3]);
@@ -784,40 +874,50 @@
             else if (b.kind === 'bar') { ctx.fillRect(ix, iy + ih * 0.3, iw, ih * 0.4); }
             else { rr(ix, iy + ih * 0.2, ih * 1.2, ih * 0.6, ih * 0.3); ctx.fill(); ctx.fillStyle = ACC; ctx.beginPath(); ctx.arc(ix + ih * 0.9, iy + ih / 2, ih * 0.22, 0, 6.2832); ctx.fill(); ctx.fillStyle = 'rgba(242,244,248,.55)'; ctx.fillRect(ix + ih * 1.5, iy + ih * 0.4, iw - ih * 1.5, ih * 0.2); }
         }
-        if (L.first) label(`+${L.first} more`, x + w - 0.15 * k, y + h - 0.16 * k, px * 0.75, 'rgba(242,244,248,.6)', 500, MONO, 'right');
+        if (L.first && S.bloomAt < 0) label(`+${L.first} more`, x + w - 0.15 * k, y + h - 0.16 * k, px * 0.75, 'rgba(242,244,248,.6)', 500, MONO, 'right');
     };
 
     const draw = () => {
         const k = scale();
         hits = [];
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.fillStyle = '#070b19';
-        ctx.fillRect(0, 0, W, H);
-        for (const d of dust) {
-            ctx.globalAlpha = d[3];
-            ctx.fillStyle = PAPER;
-            ctx.fillRect(d[0] * W, d[1] * H, d[2], d[2]);
+        ctx.drawImage(grid, 0, 0, W, H);
+        const [cx, cy] = centre();
+        if (S.bloomAt < 0) {
+            orbitDial(sx(cx), sy(cy), k * (portrait ? 3.78 : 4.77), 144, 'rgba(142,166,255,.36)');
+        } else {
+            orbitDial(sx(cx), sy(cy), (spiral().r0 - .88) * k, 120, ACC);
         }
-        ctx.globalAlpha = 1;
         if (S.shake > 0) ctx.translate((Math.random() - 0.5) * S.shake * 16, (Math.random() - 0.5) * S.shake * 16);
         const off = S.offers || offers();
         const has = (pred) => off.find(pred);
 
         /* The copies around the board */
         if (S.bloomAt >= 0) {
-            const [cx, cy] = centre();
             const c = Math.cos(S.spin);
             const s = Math.sin(S.spin);
             const pos = (g) => [cx + g.x * c - g.y * s, cy + g.x * s + g.y * c];
             const { r0 } = spiral();
-            const age = clamp((time - S.bloomAt) / 1, 0, 1);
+            const age = clamp(time - S.bloomAt, 0, 1);
+            // Follow every 21st placement along the visible Fibonacci arms.
+            ctx.beginPath();
+            for (let j = 0; j < 21; j++) {
+                for (let i = j; i < S.gen.length; i += 21) {
+                    const [x, y] = pos(S.gen[i]);
+                    if (i === j) ctx.moveTo(sx(x), sy(y));
+                    else ctx.lineTo(sx(x), sy(y));
+                }
+            }
+            ctx.strokeStyle = 'rgba(142,166,255,.24)';
+            ctx.lineWidth = Math.max(1, k * .16);
+            ctx.stroke();
             ctx.beginPath();
             ctx.arc(sx(cx), sy(cy), (r0 - 0.5) * k * age, 0, 6.2832);
             ctx.lineWidth = Math.max(1, 0.05 * k);
             ctx.strokeStyle = `rgba(142,166,255,${0.3 + 0.4 * S.coreFlash})`;
             ctx.stroke();
             ctx.lineWidth = Math.max(0.6, 0.03 * k);
-            ctx.strokeStyle = 'rgba(242,244,248,.2)';
+            ctx.strokeStyle = 'rgba(142,166,255,.55)';
             ctx.beginPath();
             for (const g of S.gen) {
                 const [gx, gy] = pos(g);
@@ -833,26 +933,28 @@
             }
             ctx.stroke();
             /* each copy is a tiny four-step pipeline, lit as it ships */
-            const cw = Math.max(9, 0.86 * k);
-            const ch = Math.max(4, 0.34 * k);
+            const cw = Math.max(8, 1.33 * k);
+            const ch = Math.max(4, .53 * k);
             for (const g of S.gen) {
                 const [gx, gy] = pos(g);
-                const x = sx(gx) - cw / 2;
-                const y = sy(gy) - ch / 2;
-                rr(x, y, cw, ch, Math.min(3, ch / 3));
-                ctx.fillStyle = NODE;
+                ctx.save();
+                ctx.translate(sx(gx), sy(gy));
+                ctx.rotate(Math.atan2(gy - cy, gx - cx) + .72);
+                modulePath(-cw / 2, -ch / 2, cw, ch);
+                ctx.fillStyle = g.flash ? PAPER : '#233f96';
                 ctx.fill();
-                ctx.lineWidth = 1;
-                ctx.strokeStyle = 'rgba(242,244,248,.45)';
+                ctx.strokeStyle = ACC;
+                ctx.lineWidth = Math.max(.6, k * .045);
                 ctx.stroke();
-                const lit = Math.floor(clamp(g.t, 0, 0.999) * 4);
+                const lit = Math.floor(clamp(g.t, 0, .999) * 4);
                 for (let i = 0; i < 4; i++) {
-                    ctx.fillStyle = g.flash ? `rgba(142,166,255,${0.4 + 0.6 * g.flash})` : i <= lit ? 'rgba(142,166,255,.85)' : 'rgba(242,244,248,.18)';
-                    ctx.fillRect(x + 1.5 + i * ((cw - 3) / 4), y + 1.5, (cw - 3) / 4 - 1, ch - 3);
+                    ctx.fillStyle = g.flash ? '#233f96' : i <= lit ? PAPER : NODE;
+                    ctx.fillRect(cw * (-.405 + i * .21), -ch * .26, cw * .155, ch * .52);
                 }
+                ctx.restore();
             }
             ctx.globalCompositeOperation = 'lighter';
-            const ps = Math.max(8, 0.5 * k);
+            const ps = Math.max(9, .88 * k);
             for (const p of S.packets) {
                 const g = S.gen[p.at];
                 const [ax, ay] = pos(g);
@@ -867,8 +969,8 @@
 
         /* Loom band */
         if (S.loom) {
-            const lx0 = sx(COLX[0] - NW / 2 - 0.2);
-            const lx1 = sx(COLX[3] + NW / 2 + 0.2);
+            const lx0 = sx(portrait ? .35 : COLX[0] - NW / 2 - .2);
+            const lx1 = sx(portrait ? 8.05 : COLX[3] + NW / 2 + .2);
             const ly = sy(LOOM[1]);
             rr(lx0, ly - 0.16 * k, lx1 - lx0, 0.32 * k, 0.16 * k);
             ctx.fillStyle = 'rgba(142,166,255,.12)';
@@ -886,35 +988,47 @@
                 ctx.lineTo(xx + step * 0.5, ly + 0.1 * k);
             }
             ctx.stroke();
-            if (k > 14) label('Loom · steps run in parallel', sx(LOOM[0]), ly + 0.38 * k, clamp(0.17 * k, 8, 12), 'rgba(142,166,255,.9)', 500, MONO);
+            if (k > 24 && S.bloomAt < 0) label('Loom · steps run in parallel', sx(LOOM[0]), ly + 0.38 * k, clamp(0.17 * k, 8, 12), 'rgba(142,166,255,.9)', 500, MONO);
         } else {
             const o = has((it) => it.id === 'loom');
             if (o) socket(LOOM[0], LOOM[1], 2.6, 0.95, k, 'Loom', o.cost, () => tryBuild((at) => at[0] === 'loom'));
         }
 
-        /* Wires */
+        /* Live routes run through the same coordinates as the packages. */
         const a = app();
-        const placed = (s) => S.nodes[s].map((n, r) => (n ? r : -1)).filter((r) => r >= 0);
-        wire(USERS[0] + 0.75, USERS[1], INBOX[0] - 0.7, INBOX[1], k, 0.35, S.shipped > 0);
-        const first = placed(0);
-        const startX = S.cond ? COND[0] + 0.32 : INBOX[0] + 0.7;
-        if (S.cond) wire(INBOX[0] + 0.7, 0, COND[0] - 0.32, 0, k, 0.55, true);
-        for (const r of first) wire(startX, 0, COLX[0] - NW / 2, ROWY[r], k, 0.55, true);
-        for (let s = 0; s < 3; s++) {
-            const from = placed(s);
-            const to = placed(s + 1);
-            for (const r1 of from) for (const r2 of to) wire(COLX[s] + NW / 2, ROWY[r1], COLX[s + 1] - NW / 2, ROWY[r2], k, 0.55, true);
-        }
-        for (const r of placed(3)) {
-            if (portrait) wire(COLX[3] + NW / 2, ROWY[r], a.x + a.w / 2 - 0.6, a.y - a.h / 2, k, 0.5, true);
-            else wire(COLX[3] + NW / 2, ROWY[r], a.x - a.w / 2, a.y, k, 0.5, true);
-        }
+        wire(USERS[0] + .78, USERS[1], INBOX[0] - .7, INBOX[1], k, .6, S.shipped > 0);
+        if (S.cond) wire(INBOX[0] + .7, INBOX[1], COND[0] - .32, COND[1], k, .8, true);
+        const start = S.cond ? COND : INBOX;
+        const edge = (stage, lane, end) => {
+            const [x, y] = nodeAt(stage, lane);
+            return portrait ? [x, y + end * NH / 2] : [x + end * NW / 2, y];
+        };
+        const slots = (s) => S.nodes[s].flatMap((node, lane) => (node || lane === 0) ? [lane] : []);
+        STAGES.forEach((_, s) => {
+            const built = !!S.nodes[s][0];
+            for (const lane of slots(s)) {
+                if (!s) {
+                    const from = portrait ? [start[0], start[1] + .35] : [start[0] + (S.cond ? .32 : .7), start[1]];
+                    wire(...from, ...edge(s, lane, -1), k, .6, built);
+                } else {
+                    for (const prev of slots(s - 1)) {
+                        wire(...edge(s - 1, prev, 1), ...edge(s, lane, -1), k, built ? .68 : .24, built);
+                    }
+                }
+                if (s === 3) {
+                    const destination = portrait ? [a.x, a.y - a.h / 2] : [a.x - a.w / 2, a.y];
+                    wire(...edge(s, lane, 1), ...destination, k, built ? .68 : .24, built);
+                }
+            }
+            if (!built && !has((it) => it.id === 'you' + s)) guide(s, k);
+        });
 
         /* Users, or the genesis core that replaced them */
         {
             const x = sx(USERS[0]);
             const y = sy(USERS[1]);
             const r = 0.78 * k;
+            orbitDial(x, y, r * 1.12, 45, ACC);
             if (S.genesis) {
                 const g = ctx.createRadialGradient(x, y, 0, x, y, r * 2.6);
                 g.addColorStop(0, `rgba(142,166,255,${0.45 + 0.35 * S.coreFlash})`);
@@ -929,13 +1043,18 @@
             ctx.lineWidth = Math.max(1, 0.05 * k);
             ctx.strokeStyle = S.genesis ? ACC : 'rgba(242,244,248,.7)';
             ctx.stroke();
-            const px = clamp(0.24 * k, 8, 16);
-            if (S.genesis) {
+            const px = clamp(.29 * k, 9, 18);
+            if (S.bloomAt >= 0) {
+                ctx.fillStyle = PAPER;
+                ctx.beginPath();
+                ctx.arc(x, y, r * .42, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (S.genesis) {
                 label('Genesis', x, y - px * 0.4, px * 0.9, PAPER);
                 label('core', x, y + px * 0.55, px * 0.9, PAPER);
             } else {
                 label(fmt(S.users), x, y - px * 0.25, px * 1.1, PAPER);
-                label('users', x, y + px * 0.6, px * 0.62, 'rgba(242,244,248,.7)', 500, MONO);
+                label('users', x, y + px * 0.67, clamp(px * .71, 8, 14), 'rgba(242,244,248,.7)', 500, MONO);
             }
             const o = has((it) => it.at[0] === 'users');
             if (o) {
@@ -947,7 +1066,7 @@
                 ctx.strokeStyle = afford ? `rgba(142,166,255,${0.5 + 0.5 * pulse()})` : 'rgba(242,244,248,.3)';
                 ctx.stroke();
                 ctx.setLineDash([]);
-                label(`${o.name} · ${fmt(o.cost)} cr`, x, y + r + 0.5 * k, clamp(0.17 * k, 8, 12), afford ? ACC : 'rgba(242,244,248,.55)', 600, MONO);
+                if (!portrait) label(`${o.name} · ${fmt(o.cost)} cr`, x, y + r + .5 * k, clamp(.17 * k, 8, 12), afford ? ACC : 'rgba(242,244,248,.55)', 600, MONO);
             }
             hit(USERS[0], USERS[1], 1.8, 1.8, k, () => tryBuild((at) => at[0] === 'users'));
         }
@@ -959,15 +1078,20 @@
             const w = 1.4 * k;
             const h = 0.9 * k;
             const can = !S.cond && S.inbox.length && S.nodes[0][0] && S.q[0].length < 3;
-            rr(x - w / 2, y - h / 2, w, h, 0.16 * k);
+            modulePath(x - w / 2, y - h / 2, w, h);
             ctx.fillStyle = NODE;
             ctx.fill();
             ctx.lineWidth = Math.max(1, (can ? 0.07 : 0.04) * k);
             ctx.strokeStyle = can ? `rgba(142,166,255,${0.5 + 0.5 * pulse()})` : 'rgba(242,244,248,.6)';
             ctx.stroke();
-            const px = clamp(0.24 * k, 8, 16);
-            label('Inbox', x, y - px * 0.4, px, PAPER);
-            label(`${S.inbox.length}/${capacity()}${can ? ' · take' : ''}`, x, y + px * 0.55, px * 0.62, can ? ACC : 'rgba(242,244,248,.7)', 500, MONO);
+            const px = clamp(.29 * k, 9, 18);
+            if (S.bloomAt >= 0) {
+                glyph(0, x, y, h * .69, ACC);
+            } else {
+                label('Inbox', x, y - px * .4, px, PAPER);
+                const count = `${S.inbox.length}/${capacity()}`;
+                label(can && w > 66 ? count + ' · take' : count, x, y + px * .55, Math.max(8, px * .72), can ? ACC : '#b2bee6', 500, MONO);
+            }
             hit(INBOX[0], INBOX[1], 1.4, 1.6, k, () => { if (can) { S.clicks++; take(); } });
         }
 
@@ -983,10 +1107,10 @@
             ctx.lineWidth = Math.max(1, 0.04 * k);
             ctx.strokeStyle = ACC;
             ctx.stroke();
-            if (k > 16) label('Conductor', x, y + r + 0.22 * k, clamp(0.17 * k, 8, 12), ACC, 600, MONO);
+            if (k > 24 && S.bloomAt < 0) label('Conductor', x, y + r + 0.22 * k, clamp(0.17 * k, 8, 12), ACC, 600, MONO);
         } else {
             const o = has((it) => it.id === 'cond');
-            if (o) socket(COND[0], COND[1] - 1.25, 1.45, 0.95, k, 'Conductor', o.cost, () => tryBuild((at) => at[0] === 'cond'));
+            if (o) socket(COND[0], COND[1] - (portrait ? 0 : 1.25), portrait ? 2.5 : 1.7, 0.95, k, 'Conductor', o.cost, () => tryBuild((at) => at[0] === 'cond'));
         }
 
         /* Steps and their empty slots */
@@ -999,9 +1123,14 @@
             for (const it of off) {
                 if (it.at[0] !== 'slot' || it.at[1] !== s) continue;
                 const [wx, wy] = nodeAt(s, it.at[2]);
-                socket(wx, wy, NW, NH, k, it.at[2] ? `+ ${st.bot}` : st.name, it.cost, () => tryBuild((at) => at[0] === 'slot' && at[1] === s));
+                socket(wx, wy, NW, NH, k, it.at[2] && NW * k >= 112 ? st.bot : st.name, it.cost, () => tryBuild((at) => at[0] === 'slot' && at[1] === s));
             }
-            if (S.q[s].length > 1 && k > 12) label(`${S.q[s].length}`, sx(gapX(s)), sy(-0.52), clamp(0.18 * k, 8, 13), PAPER, 700, MONO);
+            if (S.q[s].length > 1 && k > 22 && S.bloomAt < 0) {
+                const [qx, qy] = queueAt(s);
+                const x = sx(portrait ? qx - .62 : qx);
+                const y = sy(portrait ? qy : qy - .52);
+                label(String(S.q[s].length), x, y, clamp(.18 * k, 8, 13), PAPER, 700, MONO);
+            }
         });
 
         drawApp(k);
@@ -1060,8 +1189,13 @@
         dpr = Math.min(2, devicePixelRatio || 1);
         W = Math.max(1, c.width);
         H = Math.max(1, c.height);
-        canvas.width = Math.round(W * dpr);
-        canvas.height = Math.round(H * dpr);
+        const width = Math.round(W * dpr);
+        const height = Math.round(H * dpr);
+        if (canvas.width !== width || canvas.height !== height) {
+            canvas.width = width;
+            canvas.height = height;
+            plotGrid();
+        }
         const st = ui.stats?.getBoundingClientRect();
         const dk = ui.dock?.getBoundingClientRect();
         const sh = ui.aside?.getBoundingClientRect();
@@ -1073,7 +1207,20 @@
             y1: (dk ? dk.top : side ? c.bottom : sh?.top ?? c.bottom) - c.top - 10,
         };
         if (!side && sh && sh.width) region.y1 = Math.min(region.y1, sh.top - c.top - 10);
-        portrait = (region.x1 - region.x0) / Math.max(1, region.y1 - region.y0) < 1.45;
+        portrait = (W <= 700 && H > W) || (region.x1 - region.x0) / Math.max(1, region.y1 - region.y0) < 1.15;
+        if (portrait) {
+            NW = 2.4;
+            USERS = [1.3, -.35];
+            INBOX = [4.2, -.35];
+            COND = [7.1, -.35];
+            LOOM = [4.2, 8.18];
+        } else {
+            NW = 1.62;
+            USERS = [-2.2, 0];
+            INBOX = [0, 0];
+            COND = [1.12, 0];
+            LOOM = [6, 2.65];
+        }
         const [x0, y0, x1, y1] = bounds();
         if (S && S.bloomAt < 0) Object.assign(view, { x: (x0 + x1) / 2, y: (y0 + y1) / 2, w: x1 - x0, h: y1 - y0 });
     };
@@ -1087,8 +1234,8 @@
         time = 0;
         bannerT = 0;
         ui.banner?.classList.remove('show');
-        measure();
         syncUi(true);
+        measure();
     };
     const start = () => { reset(); run(); };
     const stop = () => { cancelAnimationFrame(raf); raf = 0; };
@@ -1099,7 +1246,10 @@
         if (!dialog.open) return;
         if (document.hidden) stop(); else run();
     });
-    addEventListener('resize', () => { if (dialog.open) measure(); });
+    const geometryObserver = new ResizeObserver(() => {
+        if (dialog.open) measure();
+    });
+    [box, ui.stats, ui.aside, ui.dock].forEach((el) => geometryObserver.observe(el));
     canvas.addEventListener('click', (e) => {
         if (!S) return;
         const c = canvas.getBoundingClientRect();

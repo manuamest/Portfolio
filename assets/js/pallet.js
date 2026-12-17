@@ -28,8 +28,8 @@
         const U = 29;
         const TOL = 16; /* cm the centre of gravity may sit off the middle */
         const PAPER = '#f2f4f8';
-        const GOLD = '#f2f4f8';
-        const CORAL = '#8ea6ff';
+        const ACCENT = '#8ea6ff';
+        const INK = '#070b19';
         const SHAPES = [[2, 2], [2, 1], [1, 1], [3, 2], [2, 2], [2, 1], [3, 1]];
 
         const iso = (x, y, z = 0) => [OX + (x - y) * A, OY + (x + y) * B - z * U];
@@ -40,7 +40,7 @@
             const f = (v) => Math.round(v * k);
             return `rgb(${f(n >> 16)}, ${f((n >> 8) & 255)}, ${f(n & 255)})`;
         };
-        const tone = (kg) => (kg >= 8 ? '#8a91a3' : kg >= 4 ? '#c5cad6' : PAPER);
+        const tone = (kg) => (kg >= 8 ? '#4468d6' : kg >= 4 ? '#acbfff' : PAPER);
 
         let planner = true;
         let heavyNext = false;
@@ -61,6 +61,8 @@
             boxes = [];
             heights = Array.from({ length: NX }, () => Array(NY).fill(0));
             cog = { x: NX / 2, y: NY / 2 };
+            cogShown = { ...cog };
+            out.load.textContent = '–';
             carried = null;
             ghost = null;
             queue = [];
@@ -215,11 +217,21 @@
             const a = iso(b.x + b.w / 2, b.y, b.z + 1);
             const c = iso(b.x + b.w / 2, b.y + b.d, b.z + 1);
             const e = iso(b.x + b.w / 2, b.y + b.d, b.z + 0.55);
-            ctx.strokeStyle = 'rgba(7, 11, 25, 0.28)';
-            ctx.lineWidth = 3;
+            ctx.strokeStyle = b.kg >= 8 ? PAPER : '#233f96';
+            ctx.lineWidth = 4;
             ctx.beginPath();
             ctx.moveTo(a[0], a[1]); ctx.lineTo(c[0], c[1]); ctx.lineTo(e[0], e[1]);
             ctx.stroke();
+            // The weight travels with the parcel, even after it leaves the wrist.
+            const [x, y] = iso(b.x + b.w * .5, b.y + b.d, b.z + .42);
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.transform(1, B / A, 0, 1, 0, 0);
+            ctx.font = '500 10px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillStyle = b.kg >= 8 ? PAPER : INK;
+            ctx.fillText(b.w >= 2 ? b.kg + ' kg' : b.kg, 0, 5);
+            ctx.restore();
         };
         const behind = (p, q) => p.x + p.w <= q.x || p.y + p.d <= q.y;
         const ordered = () => {
@@ -241,16 +253,18 @@
         };
 
         const drawPallet = () => {
-            const wood = '#c9b38a';
+            const rail = '#6579a8';
             /* blocks, then deck boards */
-            [[0, 0], [2.6, 0], [5.2, 0], [0, 3.3], [2.6, 3.3], [5.2, 3.3]].forEach(([x, y]) => cuboid(x, y, -0.62, 0.8, 0.7, 0.42, shade(wood, 0.8)));
-            for (let i = 0; i < 5; i += 1) cuboid(0, i * 0.8 + (i ? 0.02 : 0), -0.2, NX, 0.72 + (i === 4 ? 0.08 : 0), 0.2, wood);
+            [[0, 0], [2.6, 0], [5.2, 0], [0, 3.3], [2.6, 3.3], [5.2, 3.3]].forEach(([x, y]) => cuboid(x, y, -0.62, 0.8, 0.7, 0.42, shade(rail, 0.8)));
+            for (let i = 0; i < 5; i += 1) cuboid(0, i * 0.8 + (i ? 0.02 : 0), -0.2, NX, 0.72 + (i === 4 ? 0.08 : 0), 0.2, rail);
         };
 
         const drawBelt = () => {
             const y0 = 5.1;
             const y1 = 7.5;
-            cuboid(-9, y0, 0, 9.9, y1 - y0, 0.55, '#1a2038');
+            cuboid(-9, y0, 0, 9.9, y1 - y0, .55, '#243563');
+            cuboid(-9, y0, .55, 9.9, .06, .08, ACCENT);
+            cuboid(-9, y1, .55, 9.9, .06, .08, ACCENT);
             ctx.save();
             ctx.beginPath();
             [iso(-9, y0, 0.55), iso(0.9, y0, 0.55), iso(0.9, y1, 0.55), iso(-9, y1, 0.55)].forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
@@ -272,7 +286,7 @@
             const end = iso(grip[0], grip[1], grip[2]);
             const wrist = [end[0], end[1] - 22];
             /* pedestal */
-            ctx.fillStyle = '#1a2038';
+            ctx.fillStyle = '#233f96';
             ctx.strokeStyle = 'rgba(7, 11, 25, 0.6)';
             ctx.beginPath();
             ctx.ellipse(base[0], base[1], 30, 14, 0, 0, Math.PI * 2);
@@ -288,22 +302,33 @@
             const dy = wrist[1] - shoulder[1];
             const d = Math.min(L1 + L2 - 1, Math.max(30, Math.hypot(dx, dy)));
             const a = Math.atan2(dy, dx);
-            const inner = Math.acos((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d));
+            const inner = Math.acos(Math.max(-1, (L1 * L1 + d * d - L2 * L2) / (2 * L1 * d)));
             const elbow = [shoulder[0] + Math.cos(a - inner) * L1, shoulder[1] + Math.sin(a - inner) * L1];
             ctx.lineCap = 'round';
             ctx.strokeStyle = 'rgba(7, 11, 25, 0.55)';
-            ctx.lineWidth = 21;
+            ctx.lineWidth = 28;
             ctx.beginPath(); ctx.moveTo(shoulder[0], shoulder[1]); ctx.lineTo(elbow[0], elbow[1]); ctx.lineTo(wrist[0], wrist[1]); ctx.stroke();
             ctx.strokeStyle = PAPER;
-            ctx.lineWidth = 17;
+            ctx.lineWidth = 22;
             ctx.beginPath(); ctx.moveTo(shoulder[0], shoulder[1]); ctx.lineTo(elbow[0], elbow[1]); ctx.stroke();
-            ctx.lineWidth = 13;
+            ctx.strokeStyle = ACCENT;
+            ctx.lineWidth = 17;
             ctx.beginPath(); ctx.moveTo(elbow[0], elbow[1]); ctx.lineTo(wrist[0], wrist[1]); ctx.stroke();
-            [[shoulder, 12], [elbow, 10], [wrist, 7]].forEach(([p, r]) => {
+            ctx.strokeStyle = '#233f96';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(...shoulder);
+            ctx.lineTo(...elbow);
+            ctx.lineTo(...wrist);
+            ctx.stroke();
+            [[shoulder, 15], [elbow, 13], [wrist, 9]].forEach(([p, r]) => {
                 ctx.fillStyle = '#070b19';
                 ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, Math.PI * 2); ctx.fill();
-                ctx.fillStyle = GOLD;
-                ctx.beginPath(); ctx.arc(p[0], p[1], r * 0.45, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = ACCENT;
+                ctx.lineWidth = 3;
+                ctx.stroke();
+                ctx.fillStyle = PAPER;
+                ctx.beginPath(); ctx.arc(p[0], p[1], r * .38, 0, Math.PI * 2); ctx.fill();
             });
             /* wrist and suction pad */
             ctx.strokeStyle = '#070b19';
@@ -334,20 +359,40 @@
             ctx.moveTo(c[0] - 7, c[1]); ctx.lineTo(c[0] + 7, c[1]);
             ctx.moveTo(c[0], c[1] - 5); ctx.lineTo(c[0], c[1] + 5);
             ctx.stroke();
-            ctx.fillStyle = ok ? GOLD : CORAL;
+            ctx.fillStyle = ok ? PAPER : ACCENT;
             ctx.strokeStyle = '#070b19';
             ctx.lineWidth = 2;
             ctx.beginPath(); ctx.arc(p[0], p[1], 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-            ctx.font = '500 13px "JetBrains Mono", monospace';
-            ctx.fillStyle = ok ? GOLD : CORAL;
-            ctx.textAlign = 'left';
-            ctx.fillText(ok ? 'centre of gravity' : 'centre of gravity drifting', p[0] + 14, p[1] + 4);
+            ctx.strokeStyle = ok ? PAPER : ACCENT;
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(p[0], p[1] - 10);
+            ctx.lineTo(p[0], 66);
+            ctx.lineTo(472, 40);
+            ctx.stroke();
+            ctx.fillStyle = '#0f1631';
+            ctx.fillRect(342, 10, 203, 30);
+            ctx.font = '500 15px "JetBrains Mono", monospace';
+            ctx.fillStyle = ok ? PAPER : ACCENT;
+            ctx.textAlign = 'center';
+            ctx.fillText(ok ? 'Centre of gravity' : 'Balance drifting', 444, 30);
         };
 
         const draw = () => {
             const k = canvas.width / VW;
             ctx.setTransform(k, 0, 0, k, 0, 0);
             ctx.clearRect(0, 0, VW, VH);
+            /* Each intersection is one cell of the planner's height map. */
+            ctx.strokeStyle = 'rgba(142,166,255,.17)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            for (let i = -16; i <= 16; i++) {
+                ctx.moveTo(...iso(i, -16, -.75));
+                ctx.lineTo(...iso(i, 16, -.75));
+                ctx.moveTo(...iso(-16, i, -.75));
+                ctx.lineTo(...iso(16, i, -.75));
+            }
+            ctx.stroke();
             /* floor shadow */
             ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
             ctx.beginPath();
@@ -358,7 +403,7 @@
             ordered().forEach((b) => { cuboid(b.x, b.y, b.z, b.w, b.d, 1, tone(b.kg)); tape(b); });
             if (ghost) {
                 ctx.setLineDash([6, 5]);
-                ctx.strokeStyle = GOLD;
+                ctx.strokeStyle = PAPER;
                 ctx.lineWidth = 2;
                 ctx.beginPath();
                 [iso(ghost.x, ghost.y, ghost.z + 1), iso(ghost.x + ghost.w, ghost.y, ghost.z + 1), iso(ghost.x + ghost.w, ghost.y + ghost.d, ghost.z + 1), iso(ghost.x, ghost.y + ghost.d, ghost.z + 1)]
@@ -396,13 +441,18 @@
             else if (!should) running = false;
         };
 
+        // Under reduced motion, show the result of a command in one frame.
+        const settle = (count) => {
+            for (let i = 0; i < 2400; i++) {
+                update(1 / 30);
+                if (boxes.length >= count && !carried) break;
+            }
+            cogShown = { ...cog };
+            draw();
+        };
         reset();
-        if (reduced) {
-            for (let i = 0; i < 2400; i += 1) { update(1 / 30); if (boxes.length >= 9 && !carried) break; }
-            draw();
-        } else {
-            draw();
-        }
+        if (reduced) settle(9);
+        else draw();
         const toyObserver = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; setRunning(); }, { threshold: 0.1 });
         toyObserver.observe(canvas);
         document.addEventListener('visibilitychange', setRunning);
@@ -412,11 +462,15 @@
             modeBtn.setAttribute('aria-pressed', String(planner));
             modeBtn.querySelector('span').textContent = planner ? 'Centre-of-gravity planner' : 'Planner off: first free spot';
             reset();
-            if (reduced) { for (let i = 0; i < 2400; i += 1) { update(1 / 30); if (boxes.length >= 9 && !carried) break; } draw(); }
+            if (reduced) settle(9);
         });
         heavyBtn?.addEventListener('click', () => {
             heavyNext = true;
-            heavyBtn.textContent = 'Heavy one coming';
+            if (reduced) {
+                if (boxes.length >= (planner ? 20 : 11)) reset();
+                settle(boxes.length + 1);
+            }
+            heavyBtn.textContent = reduced ? 'Heavy box placed' : 'Heavy one coming';
             setTimeout(() => { heavyBtn.textContent = 'Send a heavy one'; }, 1600);
         });
     }
