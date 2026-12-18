@@ -311,6 +311,15 @@ main > .hero { position: relative; padding: 0; overflow: hidden; background: var
 .who-copy { display: grid; gap: 18px; }
 .who-copy p { max-width: 58ch; font-size: clamp(17px, 1.35vw, 20px); color: var(--mut); }
 .who-copy p:first-child { color: var(--ink); font-weight: 500; }
+
+/* Recommendations: placeholders until the real ones arrive */
+.quotes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; max-width: 1400px; margin: 0 auto; }
+.quote { margin: 0; display: grid; gap: clamp(20px, 3vw, 40px); align-content: space-between; min-height: clamp(200px, 22vw, 300px); padding: clamp(22px, 3.2vw, 46px); border-radius: 28px; border: 1.5px dashed rgb(var(--ink-rgb) / .32); }
+.quote blockquote { margin: 0; font: italic 400 clamp(26px, 3vw, 46px)/1.05 var(--serif); letter-spacing: -0.01em; color: rgb(var(--ink-rgb) / .42); }
+.quote figcaption { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 0 14px; align-items: center; }
+.quote figcaption::before { content: ""; grid-row: span 2; width: 46px; height: 46px; border-radius: 50%; background: rgb(var(--ink-rgb) / .12); }
+.quote figcaption b { font-weight: 800; }
+.quote figcaption span { font: 500 13px var(--mono); color: var(--mut); }
 .stats { grid-column: 1 / -1; list-style: none; margin: clamp(20px, 3vw, 44px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 2px solid var(--ink); }
 .stats li { padding: 22px 22px 0 0; display: grid; gap: 8px; align-content: start; }
 .stats li + li { padding-left: 22px; border-left: 1px solid var(--line); }
@@ -808,6 +817,7 @@ dialog.arcade.closing::backdrop { opacity: 0; transition: opacity .45s; }
     .hero-copy { margin-top: -44px; padding-bottom: 34px; gap: 14px; }
     .name { font-size: 19vw; }
     .who { grid-template-columns: minmax(0, 1fr); }
+    .quotes { grid-template-columns: minmax(0, 1fr); }
     .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 22px; }
     .stats li:nth-child(3) { padding-left: 0; border-left: 0; }
     .job, .wins-head, .win { grid-template-columns: minmax(0, 1fr); }
