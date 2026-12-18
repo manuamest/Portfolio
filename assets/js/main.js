@@ -195,12 +195,13 @@
     document.querySelectorAll('main > section, .led, .foot').forEach((el) => barObserver.observe(el));
 
     /* The win cards pile up like a deck, but only when each one fits on screen. */
-    const deck = document.querySelector('.deck');
+    const decks = [...document.querySelectorAll('.deck')];
     const fitDeck = () => {
-        if (!deck) return;
-        deck.classList.remove('stacking');
-        const fits = innerWidth >= 1100 && [...deck.children].every((card, i) => card.offsetHeight <= innerHeight - 84 - i * 20 - 12);
-        deck.classList.toggle('stacking', fits);
+        for (const deck of decks) {
+            deck.classList.remove('stacking');
+            const fits = deck.children.length > 1 && innerWidth >= 1100 && [...deck.children].every((card, i) => card.offsetHeight <= innerHeight - 84 - i * 20 - 12);
+            deck.classList.toggle('stacking', fits);
+        }
     };
     fitDeck();
     addEventListener('resize', fitDeck);
