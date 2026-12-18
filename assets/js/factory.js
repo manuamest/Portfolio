@@ -4,11 +4,8 @@
    yourself with bots, add a conductor for the inbox, a loom to run steps in
    parallel and, at last, a genesis core that invents features by itself.
    Point it at itself and it finishes its own pipeline, then copies of it
-   spread in a spiral. From there it can build anything, but it cannot
-   choose: ideas appear on the orbits around it, you pick which ones are
-   worth building and review each app before it ships, and every app you
-   launch keeps growing the system. It never ends. Every shipped feature
-   becomes a block of the app on the right. The names are invented for the game, not the product's. A toy
+   spread in a spiral. Every shipped feature becomes a block of the app on
+   the right. The names are invented for the game, not the product's. A toy
    drawn on a 2D canvas; the loop only runs while the dialog is open. */
 (() => {
     'use strict';
@@ -24,7 +21,7 @@
     const ui = {
         credits: $('f-credits'), users: $('f-rate'), shipped: $('f-shipped'), self: $('f-self'),
         shop: $('f-shop'), act: $('f-act'), say: $('f-say'), banner: $('f-banner'), restart: $('f-restart'),
-        stats: box.querySelector('.f-stats'), shopTitle: box.querySelector('.f-shop-title'), dock: box.querySelector('.f-dock'), aside: box.querySelector('.f-shop'),
+        stats: box.querySelector('.f-stats'), dock: box.querySelector('.f-dock'), aside: box.querySelector('.f-shop'),
     };
 
     const PAPER = '#f3eee6';
@@ -51,13 +48,6 @@
         'Webhooks', 'Analytics', 'Favourites', 'Sharing', 'Offline mode', 'Translations', 'Invoices', 'Tags', 'Filters', 'Feed', 'Invites'];
     const KINDS = ['form', 'list', 'chart', 'media', 'bar', 'toggle'];
     const MAX = 200;
-    /* Ideas for the apps the system can build once it builds itself */
-    const IDEAS = ['Clinic bookings', 'Stadium tickets', 'Warehouse robots', 'Language tutor', 'Farm sensors', 'Fleet tracking',
-        'Fraud alerts', 'Match analytics', 'Retail search', 'Energy grid', 'Lab notebook', 'City transit', 'Insurance claims',
-        'Recipe planner', 'Music tagging', 'Hotel check-in', 'Court records', 'Satellite images', 'Ferry timetable', 'Museum guide',
-        'Tax returns', 'Wildfire watch', 'School timetable', 'Parcel lockers', 'Blood bank', 'Ski passes', 'Port logistics', 'Dental x-rays'];
-    const ORBIT_SLOTS = (o) => 6 + o * 3;
-    const MILESTONES = [1e4, 1e5, 1e6, 1e7, 1e8, 1e9, 1e10];
     const GOLDEN = 2.39996;
     const SPARK = (() => {
         const c = document.createElement('canvas');
@@ -99,8 +89,6 @@
         inbox: [], q: [[], [], [], []], flying: [], blocks: [], names: [...NAMES],
         arrive: 0, condClock: 0, nextId: 1, lostT: 0, escT: 0, shipT: 0,
         gen: [], packets: [], floaters: [], rings: [], sparks: [],
-        act3: false, worlds: [], beams: [], ideas: [...IDEAS], launched: 0, ideaClock: 0, scout: 0, swift: 0, nest: false, open: false,
-        milestone: 0, reviewSeen: false, aimed: 0, outer: 0,
         bloomAt: -1, finale: false, spin: 0, shake: 0, coreFlash: 0, autoClock: 0, toast: '', toastT: 0, said: '',
     });
 
@@ -254,25 +242,6 @@
             o.push({ id: 'self', name: 'Point it at itself', cost: 8000, big: true, at: ['users'],
                 desc: 'It starts building its own pipeline: it buys, places and upgrades every piece.', buy: () => pointAtItself() });
         }
-        /* After that the system builds itself; what is left to you is direction */
-        if (S.act3) {
-            {
-                o.push({ id: 'scout', dir: true, name: 'Look further', level: S.scout + 1, cost: Math.round(60000 * 2.3 ** S.scout), at: ['dir'],
-                    desc: 'One more idea on the orbits at a time, and a new orbit further out.', buy: () => { S.scout++; ring(...centre(), true); } });
-            }
-            if (S.swift < 5) {
-                o.push({ id: 'swift', dir: true, name: 'Faster copies', level: S.swift + 1, cost: Math.round(90000 * 2.6 ** S.swift), at: ['dir'],
-                    desc: 'Every copy of the pipeline ships a little faster, so apps get built sooner.', buy: () => { S.swift++; } });
-            }
-            if (!S.nest && S.launched >= 3) {
-                o.push({ id: 'nest', dir: true, big: true, name: 'Let apps build apps', cost: 1500000, at: ['dir'],
-                    desc: 'Every app you launched gets its own small fleet of pipelines that helps build the next ones.', buy: () => nest() });
-            }
-            if (S.nest && !S.open && S.launched >= 6) {
-                o.push({ id: 'open', dir: true, big: true, name: 'Open it to other teams', cost: 15000000, at: ['dir'],
-                    desc: 'Other teams point their own copies at their own ideas. Your system becomes one of many.', buy: () => openUp() });
-            }
-        }
         return o;
     };
     function place(s, r, auto) {
@@ -298,19 +267,6 @@
         S.shake = reduced ? 0 : 0.3;
         ring(USERS[0], USERS[1], true);
         banner('Pointed at itself', 'Now it builds the rest of its own pipeline.', 2.4);
-    }
-    function nest() {
-        S.nest = true;
-        S.shake = reduced ? 0 : 0.35;
-        banner('Apps that build apps', 'Every app you launched now runs its own fleet, and lends it to the next.', 2.8);
-        buzz([20, 40, 20, 40, 60]);
-    }
-    function openUp() {
-        S.open = true;
-        S.shake = reduced ? 0 : 0.5;
-        ring(...centre(), true);
-        banner('One of many', 'Other teams point it at their own ideas. You still choose yours.', 3);
-        buzz([30, 40, 30, 40, 120]);
     }
     const ring = (x, y, big) => S.rings.push({ x, y, t: 0, big });
 
@@ -357,75 +313,6 @@
         return false;
     };
 
-    /* Act three: the copies can build anything, the player picks what.
-       Ideas sit on orbits around the spiral; an idea you pick becomes an app
-       under construction, stops halfway for your review and then goes live. */
-    const fleetRadius = () => { const { spread, hole } = spiral(); return spread * Math.sqrt(MAX + hole); };
-    const orbitR = (o) => fleetRadius() + 3.2 + o * 3.4;
-    const orbitsOpen = () => 1 + S.scout;
-    const worldPos = (w) => {
-        const [cx, cy] = centre();
-        const a = w.a + S.spin * (1.4 / (w.o + 1));
-        const r = orbitR(w.o);
-        return [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
-    };
-    const ideaCap = () => 2 + Math.min(S.scout, 4);
-    const needFor = () => Math.round(1600 * 1.32 ** S.launched);
-    const addIdea = () => {
-        const taken = new Set(S.worlds.map((w) => `${w.o}:${w.i}`));
-        const free = [];
-        for (let o = 0; o < orbitsOpen(); o++) for (let i = 0; i < ORBIT_SLOTS(o); i++) if (!taken.has(`${o}:${i}`)) free.push([o, i]);
-        if (!free.length) return;
-        const near = free.filter(([o]) => o === Math.min(...free.map((f) => f[0])));
-        const pool = Math.random() < 0.7 ? near : free;
-        const [o, i] = pool[Math.floor(Math.random() * pool.length)];
-        if (!S.ideas.length) S.ideas = [...IDEAS];
-        const name = S.ideas.splice(Math.floor(Math.random() * S.ideas.length), 1)[0];
-        const n = ORBIT_SLOTS(o);
-        S.worlds.push({ name, o, i, a: (i / n) * Math.PI * 2 + o * 0.5, need: needFor(), built: 0, users: 0, target: 0,
-            state: 'idea', reviewed: false, flash: 1, born: time, look: (name.length * 7 + i) % 4, moons: 1 + (name.length % 3) });
-    };
-    const aim = (w) => {
-        if (w.state !== 'idea') return false;
-        w.state = 'build';
-        w.need = needFor();
-        w.flash = 1;
-        S.aimed++;
-        S.clicks++;
-        ring(...worldPos(w));
-        return true;
-    };
-    const approve = (w) => {
-        if (w.state !== 'review') return false;
-        w.state = 'build';
-        w.reviewed = true;
-        w.flash = 1;
-        S.clicks++;
-        ring(...worldPos(w));
-        floater('approved', worldPos(w)[0], worldPos(w)[1] - 1.1);
-        return true;
-    };
-    const launch = (w) => {
-        w.state = 'live';
-        w.flash = 1;
-        w.target = Math.round(w.need * 14 * (S.open ? 3 : 1));
-        S.launched++;
-        S.shake = reduced ? 0 : 0.25;
-        const [x, y] = worldPos(w);
-        S.rings.push({ x, y, t: 0, big: true });
-        if (S.launched <= 3) banner(`${w.name} is live`, S.launched === 1 ? 'Built by copies of the pipeline, chosen and reviewed by you.' : `${S.launched} apps launched from the same system.`, 2.4);
-        else floater(`${w.name} is live`, x, y - 1.6, true);
-        buzz([18, 50, 30]);
-    };
-    function startAct3() {
-        S.act3 = true;
-        addIdea();
-        addIdea();
-        banner('It builds anything. It cannot choose.', 'Ideas are appearing on the orbit. Pick what is worth building.', 3.4);
-        buzz([20, 60, 20]);
-    }
-    const building = () => S.worlds.filter((w) => w.state === 'build');
-
     /* The bloom: copies of the finished pipeline spread on a sunflower spiral
        around the board, each wired to an older one, income streaming inwards. */
     const spiral = () => {
@@ -458,7 +345,10 @@
         }
         S.gen.push(g);
         S.rings.push({ x: g.x, y: g.y, t: 0, gen: true });
-        if (S.gen.length === 40 && !S.act3) startAct3();
+        if (S.gen.length === MAX) {
+            S.finale = true;
+            banner('It builds itself.', `${fmt(S.shipped)} features shipped · ${S.clicks} clicks from you`, 7);
+        }
     };
 
     let bannerT = 0;
@@ -474,13 +364,6 @@
 
     /* The one manual thing worth doing next, for the button and the keyboard */
     const task = () => {
-        if (S.act3) {
-            const rev = S.worlds.find((w) => w.state === 'review');
-            if (rev) return { label: `Review ${rev.name}`, run: () => approve(rev) };
-            const idea = S.worlds.find((w) => w.state === 'idea');
-            if (idea && building().length < 2) return { label: `Build ${idea.name}`, run: () => aim(idea) };
-            return null;
-        }
         for (let s = 3; s >= 0; s--) {
             const n = S.nodes[s][0];
             if (n && !n.auto && n.job) return { label: `${STAGES[s].verb}: ${n.job.name}`, run: () => work(n) };
@@ -492,15 +375,7 @@
     };
 
     const hint = () => {
-        if (S.act3) {
-            const rev = S.worlds.find((w) => w.state === 'review');
-            if (rev) return `${rev.name} is half built and waiting for you. Review it so it can ship.`;
-            if (!building().length && !S.launched) return 'Every copy is ready and none knows what to build. Click an idea on the orbit.';
-            if (!building().length) return 'The copies are idle until you pick the next idea.';
-            if (S.open) return 'Other teams build their own ideas with it. You keep choosing yours.';
-            if (S.launched >= 1) return 'It builds itself. You decide what is worth building.';
-            return 'The copies build what you picked. Beams show who works on what.';
-        }
+        if (S.finale) return '200 copies running. Your pipeline now builds and upgrades itself.';
         if (S.toastT > 0) return S.toast;
         if (S.gen.length) return 'Each copy runs the whole pipeline and wires itself to an older one.';
         if (S.self) return 'Pointed at itself: it places, buys and upgrades its own pieces.';
@@ -539,7 +414,7 @@
         if (!S) return;
         /* the workshop folds away while the spiral grows, and comes back
            once there are decisions to make again */
-        const auto = S.bloomAt >= 0 && !S.act3;
+        const auto = S.bloomAt >= 0;
         if (box.classList.contains('autonomous') !== auto) {
             box.classList.toggle('autonomous', auto);
             measure();
@@ -569,7 +444,7 @@
             if (!list.length) {
                 const p = document.createElement('p');
                 p.className = 'f-empty';
-                p.textContent = S.self ? 'It is finishing its own pipeline. Your next decisions will appear here.' : 'Nothing to build yet. Ship a feature first.';
+                p.textContent = S.self ? 'Nothing left for you to build. It builds itself now.' : 'Nothing to build yet. Ship a feature first.';
                 ui.shop.append(p);
             }
             if (keep && !keep.isConnected && buttons.size) buttons.values().next().value.focus({ preventScroll: true });
@@ -578,17 +453,16 @@
             const b = buttons.get(it.id);
             if (!b) continue;
             b.disabled = S.credits < it.cost;
-            b.querySelector('i').textContent = it.level ? `lvl ${it.level + 1}` : '';
+            b.querySelector('i').textContent = it.level ? `lvl ${it.level} → ${it.level + 1}` : '';
             b.querySelector('.f-cost').textContent = it.cost ? `${fmt(it.cost)} credits` : 'free';
             b.classList.toggle('ready', !b.disabled);
         }
-        if (ui.shopTitle) ui.shopTitle.textContent = S.act3 ? 'Your decisions' : 'Build your pipeline';
         const t = task();
         if (ui.act) {
             /* While a step is busy there is nothing to press, but the button
                keeps its place (dimmed) so the dock and the board below it do
                not jump each time a step finishes. */
-            ui.act.hidden = S.self && !S.act3;
+            ui.act.hidden = S.self;
             ui.act.setAttribute('aria-disabled', String(!t));
             if (t) ui.act.textContent = t.label;
         }
@@ -659,7 +533,7 @@
             S.autoClock -= dt;
             if (S.autoClock <= 0) {
                 S.autoClock = 0.55;
-                const list = offers().filter((it) => !it.big && !it.dir).sort((a, b) => a.cost - b.cost);
+                const list = offers().filter((it) => !it.big).sort((a, b) => a.cost - b.cost);
                 if (list.length && list[0].cost <= S.credits) buy(list[0].id, true);
                 if (!list.length && S.bloomAt < 0) bloom();
             }
@@ -677,21 +551,14 @@
                     S.spawnClock += S.spawnEvery;
                 }
             }
-            const sites = building();
-            const cycle = 2.2 * 0.8 ** S.swift;
             S.gen.forEach((g, i) => {
-                g.t += dt / cycle;
+                g.t += dt / 2.2;
                 if (g.t < 1) return;
                 g.t -= 1;
                 g.flash = 1;
                 gain(40, true);
                 S.shipped++;
-                if (sites.length) {
-                    /* the copy builds a piece of an app you chose */
-                    const w = sites[i % sites.length];
-                    w.built += 1;
-                    if (S.beams.length < 90 && Math.random() < 0.5) S.beams.push({ g: i, w, t: 0 });
-                } else if (S.packets.length < 500) S.packets.push({ at: i, t: 0 });
+                if (S.packets.length < 500) S.packets.push({ at: i, t: 0 });
             });
             for (const p of S.packets) {
                 p.t += dt / 0.15;
@@ -702,38 +569,6 @@
             }
             S.packets = S.packets.filter((p) => !p.done);
             for (const g of S.gen) if (g.flash) g.flash = Math.max(0, g.flash - dt * 3);
-        }
-        if (S.act3) {
-            S.ideaClock -= dt;
-            const ideas = S.worlds.filter((w) => w.state === 'idea').length;
-            if (ideas < ideaCap() && S.ideaClock <= 0) { addIdea(); S.ideaClock = S.open ? 0.8 : 2.2; }
-            const live = S.worlds.filter((w) => w.state === 'live');
-            const lend = S.nest ? live.length * 6 * dt / (2.2 * 0.8 ** S.swift) : 0;
-            const sites = building();
-            for (const w of S.worlds) {
-                w.flash = Math.max(0, w.flash - dt * 1.5);
-                if (w.state === 'build') {
-                    if (sites.length && lend) w.built += lend / sites.length;
-                    if (!w.reviewed && w.built >= w.need / 2) {
-                        w.state = 'review';
-                        w.built = Math.floor(w.need / 2);
-                        if (!S.reviewSeen) { S.reviewSeen = true; banner('It needs your review', 'It can build anything. Whether it should ship is your call: click the app.', 3.2); }
-                    } else if (w.built >= w.need) launch(w);
-                }
-                if (w.state === 'live' && w.users < w.target) {
-                    const add = Math.min(w.target - w.users, Math.max(1, w.target * 0.25 * dt));
-                    w.users += add;
-                    S.users += add;
-                }
-                if (w.state === 'live') gain(w.users * 0.06 * dt * (S.nest ? 2 : 1), true);
-            }
-            for (const b of S.beams) b.t += dt / 0.9;
-            S.beams = S.beams.filter((b) => b.t < 1);
-            const next = MILESTONES[S.milestone];
-            if (next && S.users >= next) {
-                S.milestone++;
-                banner(`${fmt(next)} people`, 'use apps you chose to build. It keeps going: pick the next one.', 2.4);
-            }
         }
         for (const f of S.floaters) { f.y -= dt * 0.7; f.life -= dt; }
         S.floaters = S.floaters.filter((f) => f.life > 0);
@@ -746,13 +581,7 @@
         if (S.bloomAt >= 0) {
             const [cx, cy] = centre();
             const age = clamp((time - S.bloomAt) / 1.4, 0, 1);
-            let outer = S.gen.length ? S.gen[S.gen.length - 1].r + 1.2 : spiral().r0;
-            if (S.act3) {
-                const far = Math.max(-1, ...S.worlds.map((w) => w.o));
-                outer = Math.max(outer, orbitR(Math.max(0, far)) + 1.9);
-                if (S.open) outer += 4.5;
-            }
-            S.outer = outer;
+            const outer = S.gen.length ? S.gen[S.gen.length - 1].r + 1.2 : spiral().r0;
             const R = Math.max((x1 - x0) / 2, (y1 - y0) / 2, outer * age);
             x0 = cx - R; x1 = cx + R; y0 = cy - R; y1 = cy + R;
         }
@@ -964,16 +793,7 @@
             ctx.arc(bx, by, br * (0.92 + 0.08 * pulse()), 0, 6.2832);
             ctx.fillStyle = ACC;
             ctx.fill();
-            ctx.beginPath();
-            ctx.moveTo(bx - br * 0.42, by + br * 0.2);
-            ctx.lineTo(bx, by - br * 0.25);
-            ctx.lineTo(bx + br * 0.42, by + br * 0.2);
-            ctx.lineWidth = Math.max(1.5, br * 0.26);
-            ctx.lineCap = 'round';
-            ctx.lineJoin = 'round';
-            ctx.strokeStyle = NODE;
-            ctx.stroke();
-            ctx.lineCap = 'butt';
+            label('↑', bx, by + 0.5, br * 1.3, NODE, 800);
         }
     };
 
@@ -1070,230 +890,6 @@
         if (L.first && S.bloomAt < 0) label(`+${L.first} more`, x + w - 0.15 * k, y + h - 0.16 * k, px * 0.75, 'rgba(243,238,230,.6)', 500, MONO, 'right');
     };
 
-    /* Act three, drawn: orbits, ideas, apps as planets lit by the core,
-       beams from the copies that build them, and other teams' systems. */
-    const gpos = (g) => {
-        const [cx, cy] = centre();
-        const c = Math.cos(S.spin);
-        const s = Math.sin(S.spin);
-        return [cx + g.x * c - g.y * s, cy + g.x * s + g.y * c];
-    };
-    const drawGalaxy = (x, y, r, j) => {
-        const g = ctx.createRadialGradient(x, y, 0, x, y, r * 0.5);
-        g.addColorStop(0, 'rgba(234,216,184,.55)');
-        g.addColorStop(1, 'rgba(190,150,95,0)');
-        ctx.fillStyle = g;
-        ctx.fillRect(x - r, y - r, r * 2, r * 2);
-        ctx.fillStyle = 'rgba(230,210,176,.7)';
-        const turn = (reduced ? 0 : time * 0.12) + j * 1.3;
-        for (let i = 0; i < 46; i++) {
-            const t = i / 46;
-            const arm = i % 2 ? Math.PI : 0;
-            const a = turn + arm + t * 4.2;
-            const d = r * (0.12 + 0.88 * t);
-            const size = Math.max(1, r * 0.045 * (1 - t * 0.6));
-            ctx.fillRect(x + Math.cos(a) * d, y + Math.sin(a) * d * 0.62, size, size);
-        }
-    };
-    const drawWorld = (w, k) => {
-        const [wx, wy] = worldPos(w);
-        const [cx, cy] = centre();
-        const x = sx(wx);
-        const y = sy(wy);
-        const grow = 1 - (1 - clamp((time - w.born) / 0.7, 0, 1)) ** 3;
-        const px = clamp(0.3 * k, 9, 14);
-        if (w.state === 'idea') {
-            const R = (0.72 + 0.05 * pulse()) * k * grow;
-            ctx.beginPath();
-            ctx.arc(x, y, R, 0, 6.2832);
-            ctx.fillStyle = 'rgba(200,164,112,.08)';
-            ctx.fill();
-            ctx.setLineDash([Math.max(2, 0.1 * k), Math.max(2, 0.08 * k)]);
-            ctx.lineWidth = Math.max(1, 0.05 * k);
-            ctx.strokeStyle = `rgba(200,164,112,${0.55 + 0.4 * pulse()})`;
-            ctx.stroke();
-            ctx.setLineDash([]);
-            tag(2, grow * (k > 9 ? 1 : 0.75), [
-                [w.name, x, y - R - px * 0.9, px, PAPER, 700],
-                k > 9 && ['idea · build it', x, y + R + px * 0.85, px * 0.78, ACC, 500, MONO],
-            ]);
-            hit(wx, wy, 2.6, 2.6, k, () => aim(w));
-            return;
-        }
-        const live = w.state === 'live';
-        const R = (live ? 0.95 : 0.8) * k * (1 + 0.25 * w.flash);
-        /* light comes from the core */
-        const dx = cx - wx;
-        const dy = cy - wy;
-        const dl = Math.hypot(dx, dy) || 1;
-        const lx = dx / dl;
-        const ly = dy / dl;
-        if (live) {
-            const halo = ctx.createRadialGradient(x, y, R * 0.6, x, y, R * 2.4);
-            halo.addColorStop(0, `rgba(200,164,112,${0.32 + 0.3 * w.flash})`);
-            halo.addColorStop(1, 'rgba(200,164,112,0)');
-            ctx.fillStyle = halo;
-            ctx.fillRect(x - R * 2.4, y - R * 2.4, R * 4.8, R * 4.8);
-        }
-        const tilt = -0.35;
-        if (w.look === 0) {
-            ctx.beginPath();
-            ctx.ellipse(x, y, R * 1.75, R * 0.48, tilt, Math.PI, Math.PI * 2);
-            ctx.lineWidth = Math.max(1, R * 0.16);
-            ctx.strokeStyle = 'rgba(216,205,188,.5)';
-            ctx.stroke();
-        }
-        const body = ctx.createRadialGradient(x + lx * R * 0.5, y + ly * R * 0.5, R * 0.1, x, y, R * 1.05);
-        body.addColorStop(0, live ? '#fbf3e4' : '#dcc092');
-        body.addColorStop(0.45, live ? '#a67c43' : '#5e4526');
-        body.addColorStop(1, '#0e0c0a');
-        ctx.beginPath();
-        ctx.arc(x, y, R, 0, 6.2832);
-        ctx.fillStyle = body;
-        ctx.fill();
-        if (w.look === 1 || w.look === 3) {
-            ctx.save();
-            ctx.beginPath();
-            ctx.arc(x, y, R, 0, 6.2832);
-            ctx.clip();
-            if (w.look === 1) {
-                ctx.fillStyle = 'rgba(243,238,230,.14)';
-                for (const b of [-0.45, -0.05, 0.38]) ctx.fillRect(x - R, y + b * R, R * 2, R * 0.16);
-            } else {
-                ctx.fillStyle = 'rgba(14,12,10,.35)';
-                for (const [a, d, r] of [[0.6, 0.45, 0.18], [2.4, 0.5, 0.13], [4.1, 0.3, 0.1]]) {
-                    ctx.beginPath();
-                    ctx.arc(x + Math.cos(a) * d * R, y + Math.sin(a) * d * R, r * R, 0, 6.2832);
-                    ctx.fill();
-                }
-            }
-            ctx.restore();
-        }
-        if (w.look === 0) {
-            ctx.beginPath();
-            ctx.ellipse(x, y, R * 1.75, R * 0.48, tilt, 0, Math.PI);
-            ctx.lineWidth = Math.max(1, R * 0.16);
-            ctx.strokeStyle = 'rgba(240,233,220,.75)';
-            ctx.stroke();
-        }
-        if (w.look === 2 || live) {
-            const n = w.look === 2 ? w.moons : 1;
-            for (let j = 0; j < n; j++) {
-                const a = (reduced ? 0 : time * (0.9 - j * 0.2)) + j * 2.1;
-                ctx.beginPath();
-                ctx.arc(x + Math.cos(a) * R * 1.55, y + Math.sin(a) * R * 0.7, Math.max(1.5, R * 0.13), 0, 6.2832);
-                ctx.fillStyle = 'rgba(240,233,220,.85)';
-                ctx.fill();
-            }
-        }
-        if (live && S.nest) {
-            ctx.fillStyle = ACC;
-            for (let j = 0; j < 8; j++) {
-                const a = (reduced ? 0 : -time * 1.6) + (j / 8) * 6.2832;
-                const sz = Math.max(1.5, R * 0.1);
-                ctx.fillRect(x + Math.cos(a) * R * 2.05 - sz / 2, y + Math.sin(a) * R * 2.05 - sz / 2, sz, sz);
-            }
-        }
-        if (!live) {
-            ctx.lineWidth = Math.max(1.5, 0.08 * k);
-            ctx.beginPath();
-            ctx.arc(x, y, R + 0.22 * k, 0, 6.2832);
-            ctx.strokeStyle = 'rgba(243,238,230,.12)';
-            ctx.stroke();
-            ctx.beginPath();
-            ctx.arc(x, y, R + 0.22 * k, -Math.PI / 2, -Math.PI / 2 + 6.2832 * clamp(w.built / w.need, 0, 1));
-            ctx.strokeStyle = ACC;
-            ctx.stroke();
-        }
-        if (w.state === 'review') {
-            for (const m of [0.45, 0.85]) {
-                ctx.beginPath();
-                ctx.arc(x, y, R + (m + 0.25 * pulse()) * k, 0, 6.2832);
-                ctx.lineWidth = Math.max(1, 0.05 * k);
-                ctx.strokeStyle = `rgba(243,238,230,${0.9 - m * 0.6})`;
-                ctx.stroke();
-            }
-            hit(wx, wy, 2.8, 2.8, k, () => approve(w));
-        }
-        const sub = live ? `${fmt(w.users)} users` : w.state === 'review' ? 'review it · click' : `${Math.floor((100 * w.built) / w.need)}% built`;
-        tag(w.state === 'review' ? 0 : live ? 3 : 1, 1, [
-            [w.name, x, y - R - 0.42 * k - px * 0.4, px, PAPER, 700],
-            !(k < 9 && live) && [sub, x, y + R + 0.42 * k + px * 0.5, px * 0.78, w.state === 'review' ? PAPER : live ? 'rgba(243,238,230,.75)' : ACC, w.state === 'review' ? 700 : 500, MONO],
-        ]);
-    };
-    /* labels are placed after every world is drawn: the most urgent first, and
-       any label that would overlap one already placed is left out */
-    let tags = [];
-    const tag = (pri, alpha, lines) => tags.push({ pri, alpha, lines: lines.filter(Boolean) });
-    const placeTags = () => {
-        const boxes = [];
-        tags.sort((a, b) => a.pri - b.pri);
-        for (const t of tags) {
-            const own = t.lines.map(([str, x, y, px, , weight = 800, font = 'Montserrat, system-ui, sans-serif']) => {
-                ctx.font = `${weight} ${px}px ${font}`;
-                const hw = ctx.measureText(str).width / 2 + 3;
-                return [x - hw, y - px * 0.6, x + hw, y + px * 0.6];
-            });
-            if (t.pri > 0 && own.some((a) => boxes.some((b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1]))) continue;
-            boxes.push(...own);
-            ctx.globalAlpha = t.alpha;
-            for (const l of t.lines) label(...l);
-            ctx.globalAlpha = 1;
-        }
-        tags = [];
-    };
-    const drawAct3 = (k) => {
-        const [cx, cy] = centre();
-        const ox = sx(cx);
-        const oy = sy(cy);
-        if (S.open) {
-            const R = S.outer + 2;
-            for (let j = 0; j < 6; j++) {
-                const a = (j / 6) * 6.2832 + 0.4 + S.spin * 0.6;
-                const gx = cx + Math.cos(a) * R;
-                const gy = cy + Math.sin(a) * R;
-                const gr = Math.max(30, 6.5 * k);
-                drawGalaxy(sx(gx), sy(gy), gr, j);
-                label(`team ${j + 2}`, sx(gx), sy(gy) + gr * 0.7, clamp(0.5 * k, 10, 13), 'rgba(243,238,230,.6)', 500, MONO);
-            }
-        }
-        ctx.setLineDash([Math.max(2, 0.08 * k), Math.max(4, 0.24 * k)]);
-        ctx.lineWidth = Math.max(1, 0.03 * k);
-        for (let o = 0; o < orbitsOpen(); o++) {
-            ctx.beginPath();
-            ctx.arc(ox, oy, orbitR(o) * k, 0, 6.2832);
-            ctx.strokeStyle = `rgba(200,164,112,${0.24 - o * 0.03})`;
-            ctx.stroke();
-        }
-        ctx.setLineDash([]);
-        for (const w of S.worlds) {
-            if (w.state !== 'build' && w.state !== 'review') continue;
-            const [wx, wy] = worldPos(w);
-            const g = ctx.createLinearGradient(ox, oy, sx(wx), sy(wy));
-            g.addColorStop(0, 'rgba(200,164,112,0)');
-            g.addColorStop(1, `rgba(200,164,112,${w.state === 'build' ? 0.5 : 0.18})`);
-            ctx.strokeStyle = g;
-            ctx.lineWidth = Math.max(1, 0.12 * k);
-            ctx.beginPath();
-            ctx.moveTo(ox, oy);
-            ctx.lineTo(sx(wx), sy(wy));
-            ctx.stroke();
-        }
-        ctx.globalCompositeOperation = 'lighter';
-        const ps = Math.max(7, 0.45 * k);
-        for (const b of S.beams) {
-            const g = S.gen[b.g];
-            if (!g) continue;
-            const [ax, ay] = gpos(g);
-            const [bx, by] = worldPos(b.w);
-            const e = b.t * b.t * (3 - 2 * b.t);
-            ctx.drawImage(SPARK, sx(ax + (bx - ax) * e) - ps / 2, sy(ay + (by - ay) * e) - ps / 2, ps, ps);
-        }
-        ctx.globalCompositeOperation = 'source-over';
-        for (const w of S.worlds) drawWorld(w, k);
-        placeTags();
-    };
-
     const draw = () => {
         const k = scale();
         hits = [];
@@ -1383,8 +979,6 @@
             }
             ctx.globalCompositeOperation = 'source-over';
         }
-
-        if (S.act3) drawAct3(k);
 
         /* Loom band */
         if (S.loom) {
@@ -1695,10 +1289,6 @@
         ff(seconds) { for (let i = 0; i < seconds * 30; i++) update(1 / 30); },
         info: () => ({ credits: Math.floor(S.credits), users: S.users, shipped: S.shipped, clicks: S.clicks, inbox: S.inbox.length, queues: S.q.map((q) => q.length),
             nodes: S.nodes.map((c) => c.map((n) => (n ? (n.auto ? 'bot' : 'you') : '-')).join('')), lvl: [...S.lvl], cond: S.cond, loom: S.loom,
-            genesis: S.genesis, self: S.self, blocks: S.blocks.length, broken: S.blocks.filter((b) => b.broken).length, gen: S.gen.length,
-            act3: S.act3, ideas: S.worlds.filter((w) => w.state === 'idea').length, building: building().length,
-            review: S.worlds.filter((w) => w.state === 'review').length, live: S.launched, scout: S.scout, swift: S.swift, nest: S.nest, open: S.open }),
-        aimFirst: () => { const w = S.worlds.find((x) => x.state === 'idea'); return w ? aim(w) : false; },
-        approveAll: () => S.worlds.filter((w) => w.state === 'review').forEach(approve),
+            genesis: S.genesis, self: S.self, blocks: S.blocks.length, broken: S.blocks.filter((b) => b.broken).length, gen: S.gen.length, finale: S.finale }),
     };
 })();
