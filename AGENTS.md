@@ -51,6 +51,8 @@ npx --yes lighthouse http://127.0.0.1:4173/ --quiet \
 - The experience counter (`#xp`) start date is hard-coded as July 1, 2024 in `main.js`; keep the visible HTML fallback valid because crawlers may not run JavaScript.
 - Professional-impact figures are intentionally anonymized. Keep the validation improvement approximate (`~8h`, `~1h`, `~87%`) and do not add proprietary architecture details beyond what the owner has approved on the page.
 - Photos of people come from the owner (hackathon photos) or from the projects' own repositories. Captions describe the scene and never name individuals.
+- The "In their words" section before Contact holds two recommendation placeholders ("Recommendation pending.", "Name Surname") with a dashed border. Replace them only with real quotes the owner supplies; never invent a quote or a name.
+- Copy is kept short on purpose (the owner found the page too wordy), but shortening means tighter sentences, never fewer sections, projects, figures or technologies: a restructure into three chronological chapters that dropped About, the stack and project detail was rejected on 18 Dec 2026 as giving much less value.
 - There is no CV file in the repository. Do not add a Download CV link until a real asset or verified external URL is available.
 
 ## Visual Verification
